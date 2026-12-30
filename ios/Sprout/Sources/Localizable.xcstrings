@@ -17260,43 +17260,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seid ihr zusammen, tippe auf einem Handy auf „QR-Code der Einladung zeigen“ und auf dem anderen auf „QR-Code einer Einladung scannen“. Dein Handy fragt nach deinem Fingerabdruck, deinem Gesicht oder seinem eigenen Code, bevor es die Einladung zeigt. Seid ihr nicht am selben Ort, tippe auf „Einladung als Datei senden“ und schick sie über eine App, der du vertraust; tippe auf dem anderen Handy auf „Erhaltene Einladung öffnen“. Prüfe in beiden Fällen, von wem die Einladung kommt, und tippe auf „Annehmen“. Beide Handys zeigen dann denselben sechsstelligen Haushaltscode: Lest ihn euch einmal gegenseitig vor.\n\nDanach bringen „Meine Einträge senden“ und „Erhaltene Datei öffnen“ die Handys von überall auf den neuesten Stand. Wo dieses Handy es anbietet, kann Sprout auch selbst per Bluetooth abgleichen, wenn ihr zusammen seid und Sprout geöffnet ist."
+            "value": "Seid ihr zusammen, tippe auf einem Handy auf „QR-Code der Einladung zeigen“ und auf dem anderen auf „QR-Code einer Einladung scannen“. Dein Handy fragt nach deinem Fingerabdruck, deinem Gesicht oder seinem eigenen Code, bevor es die Einladung zeigt. Seid ihr nicht am selben Ort, tippe auf „Einladung als Datei senden“ und schick sie ab. Gib den Code, den Sprout dir zeigt, auf einem anderen Weg weiter, am Telefon oder per SMS; tippe auf dem anderen Handy auf „Erhaltene Einladung öffnen“ und gib den Code ein. Prüfe in beiden Fällen, von wem die Einladung kommt, und tippe auf „Annehmen“. Beide Handys zeigen dann denselben sechsstelligen Haushaltscode: Lest ihn euch einmal gegenseitig vor.\n\nDanach bringen „Meine Einträge senden“ und „Erhaltene Datei öffnen“ die Handys von überall auf den neuesten Stand. Wo dieses Handy es anbietet, kann Sprout auch selbst per Bluetooth abgleichen, wenn ihr zusammen seid und Sprout geöffnet ist."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Together, tap “Show the invitation QR code” on one phone and “Scan an invitation QR code” on the other. Your phone asks for your fingerprint, your face or its own code before it shows the invitation. Apart, tap “Send an invitation file” and send it through an app you trust; on the other phone, tap “Open an invitation I was sent”. Either way, check who the invitation names and tap “Accept”. Both phones then show the same six-character household code: read it to each other once.\n\nAfter that, “Send my entries” and “Open a file I was sent” bring phones up to date from anywhere. Where this phone offers it, Sprout can also exchange on its own over Bluetooth when you're together with Sprout open."
+            "value": "Together, tap “Show the invitation QR code” on one phone and “Scan an invitation QR code” on the other. Your phone asks for your fingerprint, your face or its own code before it shows the invitation. Apart, tap “Send an invitation file” and send it, then give the code Sprout shows you another way, by phone or text message; on the other phone, tap “Open an invitation I was sent” and type the code. Either way, check who the invitation names and tap “Accept”. Both phones then show the same six-character household code: read it to each other once.\n\nAfter that, “Send my entries” and “Open a file I was sent” bring phones up to date from anywhere. Where this phone offers it, Sprout can also exchange on its own over Bluetooth when you're together with Sprout open."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si estáis juntos, toca «Mostrar el código QR de invitación» en un teléfono y «Escanear un código QR de invitación» en el otro. Tu teléfono pide tu huella, tu cara o su propio código antes de mostrar la invitación. Si estáis lejos, toca «Enviar un archivo de invitación» y envíalo por una aplicación de confianza; en el otro teléfono, toca «Abrir una invitación recibida». En ambos casos, comprueba de quién es la invitación y toca «Aceptar». Los dos teléfonos muestran entonces el mismo código de hogar de seis caracteres: comparadlo una vez en voz alta.\n\nDespués, «Enviar mis entradas» y «Abrir un archivo recibido» ponen los teléfonos al día desde cualquier sitio. Si este teléfono lo ofrece, Sprout también puede sincronizar por su cuenta por Bluetooth cuando estáis juntos con Sprout abierto."
+            "value": "Si estáis juntos, toca «Mostrar el código QR de invitación» en un teléfono y «Escanear un código QR de invitación» en el otro. Tu teléfono pide tu huella, tu cara o su propio código antes de mostrar la invitación. Si estáis lejos, toca «Enviar un archivo de invitación» y envíalo, y da el código que muestra Sprout por otro medio, por teléfono o por SMS; en el otro teléfono, toca «Abrir una invitación recibida» y escribe el código. En ambos casos, comprueba de quién es la invitación y toca «Aceptar». Los dos teléfonos muestran entonces el mismo código de hogar de seis caracteres: comparadlo una vez en voz alta.\n\nDespués, «Enviar mis entradas» y «Abrir un archivo recibido» ponen los teléfonos al día desde cualquier sitio. Si este teléfono lo ofrece, Sprout también puede sincronizar por su cuenta por Bluetooth cuando estáis juntos con Sprout abierto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ensemble, touchez « Afficher le QR code d'invitation » sur un téléphone et « Scanner un QR code d'invitation » sur l'autre. Votre téléphone demande votre empreinte, votre visage ou son propre code avant de montrer l'invitation. À distance, touchez « Envoyer un fichier d'invitation » et envoyez-le par une appli de confiance ; sur l'autre téléphone, touchez « Ouvrir une invitation reçue ». Dans les deux cas, vérifiez le nom affiché et touchez « Accepter ». Les deux téléphones affichent alors le même code de foyer à six caractères : comparez-le une fois à voix haute.\n\nEnsuite, « Envoyer mes saisies » et « Ouvrir un fichier reçu » mettent les téléphones à jour, d'où que vous soyez. Quand ce téléphone le propose, Sprout peut aussi échanger tout seul en Bluetooth quand vous êtes ensemble avec Sprout ouvert."
+            "value": "Ensemble, touchez « Afficher le QR code d'invitation » sur un téléphone et « Scanner un QR code d'invitation » sur l'autre. Votre téléphone demande votre empreinte, votre visage ou son propre code avant de montrer l'invitation. À distance, touchez « Envoyer un fichier d'invitation » et envoyez-le, puis donnez le code affiché par Sprout autrement, par téléphone ou par SMS ; sur l'autre téléphone, touchez « Ouvrir une invitation reçue » et tapez le code. Dans les deux cas, vérifiez le nom affiché et touchez « Accepter ». Les deux téléphones affichent alors le même code de foyer à six caractères : comparez-le une fois à voix haute.\n\nEnsuite, « Envoyer mes saisies » et « Ouvrir un fichier reçu » mettent les téléphones à jour, d'où que vous soyez. Quand ce téléphone le propose, Sprout peut aussi échanger tout seul en Bluetooth quand vous êtes ensemble avec Sprout ouvert."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se siete insieme, tocca «Mostra il codice QR dell'invito» su un telefono e «Scansiona il codice QR di un invito» sull'altro. Il tuo telefono chiede l'impronta, il volto o il suo codice prima di mostrare l'invito. Se siete lontani, tocca «Invia un file di invito» e invialo con un'app di cui ti fidi; sull'altro telefono, tocca «Apri un invito ricevuto». In entrambi i casi, controlla di chi è l'invito e tocca «Accetta». I due telefoni mostrano allora lo stesso codice di famiglia di sei caratteri: confrontatelo una volta a voce.\n\nPoi «Invia le mie voci» e «Apri un file ricevuto» aggiornano i telefoni da qualunque posto. Se questo telefono lo offre, Sprout può anche scambiare da solo via Bluetooth quando siete insieme con Sprout aperto."
+            "value": "Se siete insieme, tocca «Mostra il codice QR dell'invito» su un telefono e «Scansiona il codice QR di un invito» sull'altro. Il tuo telefono chiede l'impronta, il volto o il suo codice prima di mostrare l'invito. Se siete lontani, tocca «Invia un file di invito» e invialo, poi dai il codice mostrato da Sprout in un altro modo, al telefono o per SMS; sull'altro telefono, tocca «Apri un invito ricevuto» e scrivi il codice. In entrambi i casi, controlla di chi è l'invito e tocca «Accetta». I due telefoni mostrano allora lo stesso codice di famiglia di sei caratteri: confrontatelo una volta a voce.\n\nPoi «Invia le mie voci» e «Apri un file ricevuto» aggiornano i telefoni da qualunque posto. Se questo telefono lo offre, Sprout può anche scambiare da solo via Bluetooth quando siete insieme con Sprout aperto."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gdy jesteście razem, dotknij „Pokaż kod QR zaproszenia” na jednym telefonie i „Zeskanuj kod QR zaproszenia” na drugim. Twój telefon poprosi o odcisk palca, twarz albo własny kod, zanim pokaże zaproszenie. Gdy jesteście daleko od siebie, dotknij „Wyślij plik z zaproszeniem” i wyślij go przez aplikację, której ufasz; na drugim telefonie dotknij „Otwórz otrzymane zaproszenie”. W obu przypadkach sprawdź, od kogo jest zaproszenie, i dotknij „Przyjmij”. Oba telefony pokażą wtedy ten sam sześcioznakowy kod domu: przeczytajcie go sobie raz na głos.\n\nPotem „Wyślij moje wpisy” i „Otwórz otrzymany plik” aktualizują telefony z dowolnego miejsca. Jeśli ten telefon to oferuje, Sprout może też sam wymieniać dane przez Bluetooth, gdy jesteście razem i Sprout jest otwarty."
+            "value": "Gdy jesteście razem, dotknij „Pokaż kod QR zaproszenia” na jednym telefonie i „Zeskanuj kod QR zaproszenia” na drugim. Twój telefon poprosi o odcisk palca, twarz albo własny kod, zanim pokaże zaproszenie. Gdy jesteście daleko od siebie, dotknij „Wyślij plik z zaproszeniem” i wyślij go, a kod pokazany przez Sprout podaj inną drogą, przez telefon albo SMS-em; na drugim telefonie dotknij „Otwórz otrzymane zaproszenie” i wpisz kod. W obu przypadkach sprawdź, od kogo jest zaproszenie, i dotknij „Przyjmij”. Oba telefony pokażą wtedy ten sam sześcioznakowy kod domu: przeczytajcie go sobie raz na głos.\n\nPotem „Wyślij moje wpisy” i „Otwórz otrzymany plik” aktualizują telefony z dowolnego miejsca. Jeśli ten telefon to oferuje, Sprout może też sam wymieniać dane przez Bluetooth, gdy jesteście razem i Sprout jest otwarty."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Juntos, toque em «Mostrar o código QR do convite» num telemóvel e em «Ler o código QR de um convite» no outro. O seu telemóvel pede a sua impressão digital, o seu rosto ou o próprio código antes de mostrar o convite. Longe um do outro, toque em «Enviar um ficheiro de convite» e envie-o por uma aplicação de confiança; no outro telemóvel, toque em «Abrir um convite recebido». Em ambos os casos, confirme de quem é o convite e toque em «Aceitar». Os dois telemóveis mostram então o mesmo código do agregado com seis caracteres: confirmem-no uma vez em voz alta.\n\nDepois disso, «Enviar os meus registos» e «Abrir um ficheiro recebido» põem os telemóveis em dia a partir de qualquer lugar. Se este telemóvel o oferecer, o Sprout também pode trocar sozinho por Bluetooth quando estão juntos com o Sprout aberto."
+            "value": "Juntos, toque em «Mostrar o código QR do convite» num telemóvel e em «Ler o código QR de um convite» no outro. O seu telemóvel pede a sua impressão digital, o seu rosto ou o próprio código antes de mostrar o convite. Longe um do outro, toque em «Enviar um ficheiro de convite» e envie-o, e dê o código mostrado pelo Sprout por outra via, por telefone ou por SMS; no outro telemóvel, toque em «Abrir um convite recebido» e escreva o código. Em ambos os casos, confirme de quem é o convite e toque em «Aceitar». Os dois telemóveis mostram então o mesmo código do agregado com seis caracteres: confirmem-no uma vez em voz alta.\n\nDepois disso, «Enviar os meus registos» e «Abrir um ficheiro recebido» põem os telemóveis em dia a partir de qualquer lugar. Se este telemóvel o oferecer, o Sprout também pode trocar sozinho por Bluetooth quando estão juntos com o Sprout aberto."
           }
         }
       }
@@ -36700,43 +36700,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Einladung enthält den Schlüssel zu euren Aufzeichnungen, und wer ihn hat, kann alles Geteilte lesen und ergänzen. Schick sie über etwas Privates — einen Messenger, Quick Share, Bluetooth — und nicht über etwas Öffentliches."
+            "value": "Die Datei ist mit einem Code gesperrt, den Sprout dir zeigt. Schick die Datei auf einem Weg und gib den Code auf einem anderen weiter, etwa am Telefon oder per SMS: Wer beides hat, kann alles Geteilte lesen und ergänzen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The invitation carries the key to your record, and anyone who has it can read and add to everything shared. Send it through something private — a messaging app, Quick Share, Bluetooth — and not anywhere public."
+            "value": "The file is locked with a code that Sprout shows you. Send the file one way and give the code another, such as a call or a text message: whoever has both can read and add to everything shared."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La invitación lleva la clave de vuestro registro, y quien la tenga podrá leer y añadir todo lo compartido. Envíala por un canal privado —una app de mensajería, Quick Share, Bluetooth— y nunca por un sitio público."
+            "value": "El archivo está bloqueado con un código que Sprout te muestra. Envía el archivo por un lado y da el código por otro, por ejemplo por teléfono o por SMS: quien tenga los dos podrá leer y añadir todo lo compartido."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'invitation contient la clé de votre suivi, et quiconque l'a peut lire et compléter tout ce qui est partagé. Envoyez-la par un canal privé — messagerie, Quick Share, Bluetooth — et jamais sur un espace public."
+            "value": "Le fichier est verrouillé par un code que Sprout vous affiche. Envoyez le fichier d'un côté et donnez le code d'un autre, par exemple par téléphone ou par SMS : quiconque a les deux peut lire et compléter tout ce qui est partagé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'invito contiene la chiave del vostro diario, e chi ce l'ha può leggere e aggiungere tutto ciò che è condiviso. Mandalo con qualcosa di privato — un'app di messaggistica, Quick Share, Bluetooth — e mai in un luogo pubblico."
+            "value": "Il file è bloccato con un codice che Sprout ti mostra. Invia il file in un modo e dai il codice in un altro, per esempio al telefono o per SMS: chi ha entrambi può leggere e aggiungere tutto ciò che è condiviso."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaproszenie zawiera klucz do waszych zapisów, a każdy, kto go ma, może czytać i dopisywać wszystko, co jest współdzielone. Wyślij je czymś prywatnym — komunikatorem, Quick Share, Bluetoothem — a nigdy w miejscu publicznym."
+            "value": "Plik jest zablokowany kodem, który pokaże ci Sprout. Wyślij plik jedną drogą, a kod podaj inną, na przykład przez telefon albo SMS-em: kto ma jedno i drugie, może czytać i dopisywać wszystko, co jest współdzielone."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O convite leva a chave do vosso registo, e quem a tiver pode ler e acrescentar tudo o que é partilhado. Envie-o por algo privado — uma app de mensagens, Quick Share, Bluetooth — e nunca por um espaço público."
+            "value": "O ficheiro está bloqueado com um código que o Sprout lhe mostra. Envie o ficheiro por um lado e dê o código por outro, por exemplo por telefone ou por SMS: quem tiver os dois pode ler e acrescentar tudo o que é partilhado."
           }
         }
       }
@@ -37795,6 +37795,420 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não foi junto nada"
+          }
+        }
+      }
+    },
+    "sync_file_ask_body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei ist gesperrt. Frag die Person, die sie geschickt hat, nach dem 16-stelligen Code. Leerzeichen und Großbuchstaben spielen keine Rolle."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is locked. Ask the person who sent it for the 16-character code. Spaces and capitals don't matter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo está bloqueado. Pide el código de 16 caracteres a quien te lo envió. Los espacios y las mayúsculas no importan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier est verrouillé. Demandez le code à 16 caractères à la personne qui vous l'a envoyé. Les espaces et les majuscules n'ont pas d'importance."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file è bloccato. Chiedi il codice di 16 caratteri a chi te lo ha inviato. Spazi e maiuscole non contano."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik jest zablokowany. Poproś osobę, która go wysłała, o 16-znakowy kod. Spacje i wielkość liter nie mają znaczenia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ficheiro está bloqueado. Peça o código de 16 caracteres a quem o enviou. Os espaços e as maiúsculas não importam."
+          }
+        }
+      }
+    },
+    "sync_file_ask_field": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código"
+          }
+        }
+      }
+    },
+    "sync_file_ask_open": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir"
+          }
+        }
+      }
+    },
+    "sync_file_ask_title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib den Code für diese Einladung ein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the code for this invitation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce el código de esta invitación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrez le code de cette invitation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci il codice di questo invito"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wpisz kod do tego zaproszenia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduza o código deste convite"
+          }
+        }
+      }
+    },
+    "sync_file_ask_wrong": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Code öffnet die Datei nicht. Vergleiche jedes Zeichen mit der Person, die sie geschickt hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This code doesn't open the file. Check each character with the person who sent it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este código no abre el archivo. Comprueba cada carácter con quien te lo envió."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce code n'ouvre pas le fichier. Vérifiez chaque caractère avec la personne qui vous l'a envoyé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo codice non apre il file. Controlla ogni carattere con chi te lo ha inviato."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten kod nie otwiera pliku. Sprawdź każdy znak z osobą, która go wysłała."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este código não abre o ficheiro. Confirme cada carácter com quem o enviou."
+          }
+        }
+      }
+    },
+    "sync_file_body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das andere Handy braucht diesen Code, um sie zu öffnen. Gib den Code am Telefon oder per SMS weiter, nie im selben Chat wie die Datei: Wer beides hat, kann eure Aufzeichnungen lesen. Sprout zeigt diesen Code nicht noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The other phone needs this code to open it. Give the code by phone or by text message, never in the conversation where you send the file: whoever has both can read your record. Sprout won't show this code again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El otro teléfono necesita este código para abrirlo. Da el código por teléfono o por SMS, nunca en la conversación donde envías el archivo: quien tenga los dos puede leer vuestro registro. Sprout no volverá a mostrar este código."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'autre téléphone a besoin de ce code pour l'ouvrir. Donnez le code par téléphone ou par SMS, jamais dans la conversation où vous envoyez le fichier : quiconque a les deux peut lire votre suivi. Sprout n'affichera plus ce code."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'altro telefono ha bisogno di questo codice per aprirlo. Dai il codice a voce o per SMS, mai nella conversazione in cui invii il file: chi ha entrambi può leggere il vostro diario. Sprout non mostrerà più questo codice."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drugi telefon potrzebuje tego kodu, żeby go otworzyć. Podaj kod przez telefon albo SMS-em, nigdy w rozmowie, w której wysyłasz plik: kto ma jedno i drugie, może czytać wasze zapisy. Sprout nie pokaże tego kodu ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O outro telemóvel precisa deste código para o abrir. Dê o código por telefone ou por SMS, nunca na conversa onde envia o ficheiro: quem tiver os dois pode ler o vosso registo. O Sprout não volta a mostrar este código."
+          }
+        }
+      }
+    },
+    "sync_file_copy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code kopieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar el código"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia il codice"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skopiuj kod"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar o código"
+          }
+        }
+      }
+    },
+    "sync_file_send": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei senden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar el archivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer le fichier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia il file"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyślij plik"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar o ficheiro"
+          }
+        }
+      }
+    },
+    "sync_file_title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Einladungsdatei ist gesperrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invitation file is locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo de invitación está bloqueado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier d'invitation est verrouillé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file di invito è bloccato"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik z zaproszeniem jest zablokowany"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ficheiro de convite está bloqueado"
           }
         }
       }

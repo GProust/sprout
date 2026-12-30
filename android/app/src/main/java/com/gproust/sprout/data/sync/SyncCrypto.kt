@@ -41,7 +41,7 @@ class SyncSecret(val bytes: ByteArray) {
     companion object {
         const val SIZE_BYTES = 32
         private const val CODE_LENGTH = 6
-        private const val CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        internal const val CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
         fun random(): SyncSecret = SyncSecret(ByteArray(SIZE_BYTES).also(SecureRandom()::nextBytes))
     }

@@ -191,8 +191,13 @@ after them — usually two parents, sometimes a grandparent as well. It works
   a few metres apart. The iPhone app does not use Bluetooth.
 - **Joining a household asks you first.** Opening an invitation shows who it says
   it is from and a code to compare with their phone, and nothing changes until
-  you accept. An invitation carries the key to your household's record, so send
-  it only to the person it is for, through an app you trust.
+  you accept.
+- **An invitation file is locked.** It carries the key to your household's record,
+  encrypted with a code that Sprout makes up and shows only to you. Give that code
+  another way than the file, by phone or text message: someone who has both can
+  read your record. Sprout keeps no copy of the code. If you use *Copy the code*,
+  it goes through your phone's clipboard. A file made by an older version of
+  Sprout is not locked.
 - **Together, you can join by scanning a QR code** instead of sending a file. The
   code holds that same key, so it goes from one phone's screen to the other
   phone's camera and through no other app's servers. It works for ten minutes,
@@ -285,6 +290,8 @@ one you can check.
 - Added **joining by QR code** and the check that it is you before an invitation
   is made. The iPhone app now asks for the camera, to read that code, and for
   Face ID. The Android app asks for no new permission. Neither keeps a picture.
+- **Invitation files are now locked by a code**, which you pass on separately.
+  Before, the file held the household's key in readable form.
 - **Joining a household now asks first**, and the section on sharing says so.
   Before, opening an invitation was enough to change the household this phone
   shares with. If you chose to share only from the pairing onwards, that answer

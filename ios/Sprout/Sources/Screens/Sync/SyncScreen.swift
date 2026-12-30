@@ -84,12 +84,20 @@ struct SyncScreen: View {
             get: { model.share },
             set: { if $0 == nil { model.share = nil } }
         )) { file in
-            ShareSheet(url: file.url, subject: Str.t(model.shareSubjectKey))
+            ShareSheet(url: file.url, subject: Str.t("sync_share_data_subject"))
         }
         .sheet(item: Binding(
             get: { model.invitationQr },
             set: { if $0 == nil { model.invitationQr = nil } }
         )) { InvitationQrSheet(qr: $0) }
+        .sheet(item: Binding(
+            get: { model.invitationFile },
+            set: { if $0 == nil { model.invitationFile = nil } }
+        )) { InvitationFileSheet(file: $0) }
+        .sheet(isPresented: Binding(
+            get: { model.askingCode },
+            set: { model.askingCode = $0 }
+        ), onDismiss: { model.codeSheetClosed() }) { AskCodeSheet(model: model) }
         .sheet(isPresented: $scanning, onDismiss: {
             guard let text = scanned else { return }
             scanned = nil

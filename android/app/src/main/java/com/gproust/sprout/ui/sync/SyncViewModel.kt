@@ -11,6 +11,7 @@ import com.gproust.sprout.data.SproutRepository
 import com.gproust.sprout.data.sync.DeviceIdentity
 import com.gproust.sprout.data.sync.HouseholdDevice
 import com.gproust.sprout.data.sync.HouseholdDevices
+import com.gproust.sprout.data.sync.InvitationCode
 import com.gproust.sprout.data.sync.MergeSummary
 import com.gproust.sprout.data.sync.Pairing
 import com.gproust.sprout.data.sync.PairingStore
@@ -57,10 +58,20 @@ data class SyncUiState(
     val fileToShare: ShareRequest? = null,
     /** The text of the invitation QR code on screen, while it is (ADR-0022). */
     val invitationQr: String? = null,
+    /** An invitation file ready to send, with the code that opens it (ADR-0023). */
+    val invitationFile: InvitationFile? = null,
+    /** A locked invitation was opened, and its code is being asked for. */
+    val askCode: AskCode? = null,
     val outcome: SyncOutcome? = null,
 )
 
 data class ShareRequest(val uri: Uri, val isInvitation: Boolean)
+
+/** The file goes one way and [code] another, so the screen shows them apart. */
+data class InvitationFile(val uri: Uri, val code: String)
+
+/** [wrong] once a code has been tried and did not open the file. */
+data class AskCode(val wrong: Boolean)
 
 /** What accepting an invitation would do to this phone's pairing. */
 enum class PairingChange {
@@ -157,15 +168,42 @@ class SyncViewModel(
     )
     val state: StateFlow<SyncUiState> = _state.asStateFlow()
 
+    /** The locked invitation [SyncUiState.askCode] is about. */
+    private var lockedInvitation: ByteArray? = null
+
     fun dismissOutcome() = _state.update { it.copy(outcome = null) }
 
     fun shareHandled() = _state.update { it.copy(fileToShare = null) }
 
-    /** An invitation as a file, for a parent who is somewhere else. */
+    /**
+     * An invitation as a file, for a parent who is somewhere else, locked by a
+     * code made up for this one file (ADR-0023). The code is kept nowhere: lost,
+     * it takes another invitation.
+     */
     fun createInvitation(shareStash: Boolean) = work {
-        val invitation = invite(shareStash)
-        val uri = SyncFiles.stage(context, SyncInvitationCodec.encode(invitation), "sprout-invitation")
-        _state.update { it.copy(fileToShare = ShareRequest(uri, isInvitation = true)) }
+        val code = InvitationCode.random()
+        val locked = SyncInvitationCodec.lock(invite(shareStash), code)
+        val uri = SyncFiles.stage(context, locked, "sprout-invitation")
+        _state.update { it.copy(invitationFile = InvitationFile(uri, code)) }
+    }
+
+    fun shareInvitationFile() = _state.update {
+        it.copy(fileToShare = it.invitationFile?.let { file -> ShareRequest(file.uri, isInvitation = true) })
+    }
+
+    fun hideInvitationFile() = _state.update { it.copy(invitationFile = null) }
+
+    /** Tries [typed] on the invitation that was opened. A wrong one is asked again. */
+    fun unlockInvitation(typed: String) = work {
+        val bytes = lockedInvitation ?: return@work
+        acceptInvitation(R.string.sync_error_unreadable) { SyncInvitationCodec.unlock(bytes, typed, now()) }
+    }
+
+    fun cancelUnlock() = stopAsking()
+
+    private fun stopAsking() {
+        lockedInvitation = null
+        _state.update { it.copy(askCode = null) }
     }
 
     /**
@@ -253,6 +291,7 @@ class SyncViewModel(
         if (looksLikeReplica(bytes)) {
             acceptReplica(uri, bytes, historyChoice)
         } else {
+            lockedInvitation = bytes
             acceptInvitation(R.string.sync_error_unreadable) { SyncInvitationCodec.decode(bytes, now()) }
         }
     }
@@ -363,14 +402,19 @@ class SyncViewModel(
         val invitation = try {
             read()
         } catch (e: SyncInvitationException) {
-            return fail(
-                when (e) {
-                    is SyncInvitationException.Expired -> R.string.sync_error_invitation_expired
-                    is SyncInvitationException.TooNew -> R.string.sync_error_too_new
-                    is SyncInvitationException.Unreadable -> unreadable
-                },
-            )
+            val message = when (e) {
+                is SyncInvitationException.Locked, is SyncInvitationException.WrongCode ->
+                    return _state.update {
+                        it.copy(askCode = AskCode(wrong = e is SyncInvitationException.WrongCode))
+                    }
+                is SyncInvitationException.Expired -> R.string.sync_error_invitation_expired
+                is SyncInvitationException.TooNew -> R.string.sync_error_too_new
+                is SyncInvitationException.Unreadable -> unreadable
+            }
+            stopAsking()
+            return fail(message)
         }
+        stopAsking()
         val existing = pairingStore.current()
         val change = pairingChange(existing, invitation)
         _state.update {

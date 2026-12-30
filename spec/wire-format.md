@@ -94,9 +94,8 @@ byte rewritten. Both must fail the tag.
 
 ## 4. The invitation
 
-A JSON document, deliberately **not** encrypted: there is no shared key yet, and
-pretending otherwise would be theatre. What narrows the window is that it
-expires and is accepted once.
+A JSON document. How it travels decides what is around it: it is sealed under a
+code when it leaves as a file, and shown as it is in a QR code. Both are below.
 
 ```json
 {
@@ -121,17 +120,54 @@ expires and is accepted once.
 
 **Vector:** `invitation.json`
 
+### Sent as a file
+
+The file leaves through someone else's app, so the document above is sealed under
+a code that travels another way
+([ADR-0023](../docs/adr/0023-the-invitation-file-is-locked-by-a-code.md)):
+
+```json
+{
+  "formatVersion": 2,
+  "salt": "base64, 16 bytes",
+  "nonce": "base64, 12 bytes",
+  "sealed": "base64, AES-256-GCM(document, formatVersion 1) || tag:16"
+}
+```
+
+- **The code** is 16 characters drawn uniformly from §1's alphabet with a CSPRNG:
+  80 bits. It is shown as four groups of four. A reader upper-cases ASCII letters,
+  drops every character that is not in the alphabet, and refuses anything that is
+  not then 16 long, without deriving a key.
+- **Key** = PBKDF2-HMAC-SHA256(ASCII code without spaces, salt, **200 000**
+  iterations, 32 bytes). The count belongs to `formatVersion` 2 and is not in the
+  file: a reader that took it from the file would let a stranger choose how long
+  the phone is busy.
+- **Associated data**: the ASCII bytes `sprout-invitation:2`.
+- Salt, nonce and code are fresh for every file.
+- **A tag that does not verify is *wrongCode***, and the parent may try again. An
+  altered file looks the same.
+- What is inside is a `formatVersion` 1 document and nothing else, with the same
+  24 h window, which can only be checked once it is open.
+- It is JSON with a higher `formatVersion` so that a Sprout from before this says
+  "update Sprout" rather than "this is not a Sprout file".
+- **A reader still accepts a `formatVersion` 1 document as a file**, which is what
+  a phone that has not updated sends. A writer no longer produces one.
+
+**Vector:** `invitation-locked.json`
+
 ### Shown as a QR code
 
 Two phones in the same room pass the same document as a QR code instead of a file
 ([ADR-0022](../docs/adr/0022-pairing-by-qr-code-when-together.md)). The code
-encodes the JSON above, with three differences:
+encodes the `formatVersion` 1 JSON above, with four differences:
 
 - **The text is printable ASCII.** Every character outside `0x20`–`0x7e` is
   written as a JSON `\uXXXX` escape (UTF-16 units, lowercase hex), so no reader
   has to guess which character set the code was written in.
 - **`fromName` is at most 24 UTF-16 units**, cut without splitting a surrogate
   pair, so that a long name cannot make the code too dense to read.
+- **It is never locked.** A `formatVersion` 2 document in a QR code is unreadable.
 - **It is valid for 10 min** on either side of the reader's clock, inclusive at
   the boundary, rather than 24 h. The reader applies the window of the way the
   document arrived.

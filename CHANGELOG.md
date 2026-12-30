@@ -25,8 +25,11 @@ All notable changes to Sprout are documented here. This project follows
   shows a code and the other scans it from Sprout's sharing page. The key to your
   baby's record goes straight from one screen to the other phone, not through a
   messaging app. On Android your camera app takes the one photo, so Sprout still
-  asks for no camera permission, and the photo is deleted once read. Sending an
-  invitation file still works when you're apart.
+  asks for no camera permission, and the photo is deleted once read.
+- 🔑 **Invitation files are locked.** When you're apart, Sprout shows you a code
+  along with the file. Send the file one way and give the code another, by phone
+  or text message, and nobody who comes across the file alone can use it. Both
+  phones need this version of Sprout.
 - 🔐 **Your phone checks it's you before inviting anyone.** Showing the code or
   sending an invitation file now asks for your fingerprint, your face or your
   phone's own code.

@@ -11,7 +11,7 @@
 // It is deterministic: re-running it must leave the working tree clean, and CI
 // checks exactly that.
 
-import { createCipheriv, createHmac, createHash } from 'node:crypto'
+import { createCipheriv, createHmac, createHash, pbkdf2Sync } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -213,7 +213,54 @@ write('invitation.json', {
     // would stay valid for as long as its author liked.
     { name: 'dated a day ahead', now: invitation.createdAt - 24 * 60 * 60 * 1000, expect: 'accepted' },
     { name: 'dated further ahead', now: invitation.createdAt - 24 * 60 * 60 * 1000 - 1, expect: 'expired' },
-    { name: 'written by a newer Sprout', formatVersion: 2, now: invitation.createdAt + 1000, expect: 'tooNew' },
+    { name: 'written by a newer Sprout', formatVersion: 3, now: invitation.createdAt + 1000, expect: 'tooNew' },
+  ],
+})
+
+// ------------------------------------------------ the invitation file, locked by a code
+
+// The same document, sealed under a code the inviting phone makes up and the
+// parent passes on another way (§4). The iteration count is part of the format
+// and is not in the file: a reader must never take it from a stranger.
+const FILE_CODE = 'K7QMX2WD9RTBH4YP'
+const FILE_CODE_ITERATIONS = 200_000
+const FILE_SALT = Buffer.from('505152535455565758595a5b5c5d5e5f', 'hex')
+const FILE_NONCE = Buffer.from('606162636465666768696a6b', 'hex')
+const FILE_AAD = 'sprout-invitation:2'
+const fileKey = pbkdf2Sync(FILE_CODE, FILE_SALT, FILE_CODE_ITERATIONS, 32, 'sha256')
+const lockInvitation = (document) => {
+  const cipher = createCipheriv('aes-256-gcm', fileKey, FILE_NONCE)
+  cipher.setAAD(Buffer.from(FILE_AAD, 'ascii'))
+  const body = Buffer.concat([cipher.update(JSON.stringify(document), 'utf8'), cipher.final()])
+  return {
+    formatVersion: 2,
+    salt: FILE_SALT.toString('base64'),
+    nonce: FILE_NONCE.toString('base64'),
+    sealed: Buffer.concat([body, cipher.getAuthTag()]).toString('base64'),
+  }
+}
+const lockedDocument = lockInvitation({ ...invitation, fromName: 'Zoé 🌱' })
+
+write('invitation-locked.json', {
+  note: 'An invitation file: the invitation document sealed under PBKDF2-HMAC-SHA256(code).',
+  code: FILE_CODE,
+  codeLength: FILE_CODE.length,
+  alphabet: CODE_ALPHABET,
+  iterations: FILE_CODE_ITERATIONS,
+  keyHex: fileKey.toString('hex'),
+  associatedData: FILE_AAD,
+  document: lockedDocument,
+  fields: { ...invitation, fromName: 'Zoé 🌱' },
+  codes: [
+    { name: 'as shown', typed: 'K7QM X2WD 9RTB H4YP', expect: 'accepted' },
+    { name: 'lower case with dashes', typed: ' k7qm-x2wd-9rtb-h4yp\n', expect: 'accepted' },
+    { name: 'one character off', typed: 'K7QM X2WD 9RTB H4YQ', expect: 'wrongCode' },
+    { name: 'one character short', typed: 'K7QM X2WD 9RTB H4Y', expect: 'wrongCode' },
+    { name: 'nothing', typed: '', expect: 'wrongCode' },
+  ],
+  cases: [
+    { name: 'just inside the window', now: invitation.createdAt + 24 * 60 * 60 * 1000, expect: 'accepted' },
+    { name: 'just outside it', now: invitation.createdAt + 24 * 60 * 60 * 1000 + 1, expect: 'expired' },
   ],
 })
 

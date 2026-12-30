@@ -44,7 +44,7 @@ final class SyncInvitationTests: XCTestCase {
                 }
             case "tooNew":
                 XCTAssertThrowsError(try SyncInvitationCodec.decode(bytes, now: now), name) {
-                    XCTAssertEqual($0 as? SyncInvitationError, .tooNew(formatVersion: 2), name)
+                    XCTAssertEqual($0 as? SyncInvitationError, .tooNew(formatVersion: 3), name)
                 }
             default:
                 XCTFail("unknown expectation \(expect) in case \(name)")
@@ -121,6 +121,82 @@ final class SyncInvitationTests: XCTestCase {
 
         XCTAssertThrowsError(try SyncInvitationCodec.decode(deep, now: 0)) { error in
             XCTAssertEqual(error as? SyncInvitationError, .unreadable)
+        }
+    }
+
+    // MARK: - As a file, locked by a code (ADR-0023)
+
+    func testOpensTheLockedFileInTheVector() throws {
+        let vector = try Vectors.load("invitation-locked.json")
+        let fields = try XCTUnwrap(vector["fields"] as? [String: Any])
+        let fresh = try XCTUnwrap((fields["createdAt"] as? NSNumber)?.int64Value) + 1000
+        let file = try JSONSerialization.data(withJSONObject: XCTUnwrap(vector["document"]))
+        XCTAssertEqual((vector["codeLength"] as? NSNumber)?.intValue, InvitationCode.length)
+        XCTAssertEqual(vector["alphabet"] as? String, String(decoding: InvitationCode.alphabet, as: UTF8.self))
+
+        XCTAssertThrowsError(try SyncInvitationCodec.decode(file, now: fresh)) {
+            XCTAssertEqual($0 as? SyncInvitationError, .locked)
+        }
+
+        let codes = try XCTUnwrap(vector["codes"] as? [[String: Any]])
+        XCTAssertFalse(codes.isEmpty)
+        for testCase in codes {
+            let name = try XCTUnwrap(testCase["name"] as? String)
+            let typed = try XCTUnwrap(testCase["typed"] as? String)
+            if testCase["expect"] as? String == "accepted" {
+                let invitation = try SyncInvitationCodec.unlock(file, code: typed, now: fresh)
+                XCTAssertEqual(invitation.fromName, fields["fromName"] as? String, name)
+                XCTAssertEqual(invitation.householdId, fields["householdId"] as? String, name)
+                XCTAssertEqual(invitation.secret.bytes.base64EncodedString(), fields["secret"] as? String, name)
+            } else {
+                XCTAssertThrowsError(try SyncInvitationCodec.unlock(file, code: typed, now: fresh), name) {
+                    XCTAssertEqual($0 as? SyncInvitationError, .wrongCode, name)
+                }
+            }
+        }
+
+        let code = try XCTUnwrap(vector["code"] as? String)
+        for testCase in try Vectors.cases(in: "invitation-locked.json") {
+            let name = try XCTUnwrap(testCase["name"] as? String)
+            let now = try XCTUnwrap((testCase["now"] as? NSNumber)?.int64Value)
+            if testCase["expect"] as? String == "accepted" {
+                XCTAssertNoThrow(try SyncInvitationCodec.unlock(file, code: code, now: now), name)
+            } else {
+                XCTAssertThrowsError(try SyncInvitationCodec.unlock(file, code: code, now: now), name) {
+                    XCTAssertEqual($0 as? SyncInvitationError, .expired, name)
+                }
+            }
+        }
+    }
+
+    func testALockedFileOpensWithItsOwnCodeAndGivesNothingAway() throws {
+        let invitation = SyncInvitation(
+            householdId: "household-1",
+            secret: .random(),
+            createdAt: 1_757_400_000_000,
+            fromName: "Alex"
+        )
+        let code = InvitationCode.random()
+        XCTAssertEqual(code.count, InvitationCode.length)
+        XCTAssertEqual(InvitationCode.normalised(InvitationCode.grouped(code).lowercased()), code)
+
+        let file = try SyncInvitationCodec.lock(invitation, code: code)
+        let text = String(decoding: file, as: UTF8.self)
+        XCTAssertFalse(text.contains("household-1"))
+        XCTAssertFalse(text.contains(code))
+
+        let read = try SyncInvitationCodec.unlock(file, code: code, now: invitation.createdAt)
+        XCTAssertEqual(read, invitation)
+        // Only a file is ever locked.
+        XCTAssertThrowsError(try SyncInvitationCodec.decodeQr(text, now: invitation.createdAt)) {
+            XCTAssertEqual($0 as? SyncInvitationError, .unreadable)
+        }
+    }
+
+    func testRefusesALockedFileNoCodeCouldOpen() {
+        let file = Data(#"{"formatVersion":2,"salt":"AA==","nonce":"","sealed":""}"#.utf8)
+        XCTAssertThrowsError(try SyncInvitationCodec.decode(file, now: 0)) {
+            XCTAssertEqual($0 as? SyncInvitationError, .unreadable)
         }
     }
 

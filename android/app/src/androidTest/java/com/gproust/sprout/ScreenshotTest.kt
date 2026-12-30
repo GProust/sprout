@@ -95,6 +95,7 @@ import com.gproust.sprout.ui.report.ReportScreen
 import com.gproust.sprout.ui.settings.SettingsScreen
 import com.gproust.sprout.ui.sleep.SleepScreen
 import com.gproust.sprout.ui.stats.StatsScreen
+import com.gproust.sprout.ui.sync.InvitationFileCard
 import com.gproust.sprout.ui.sync.InvitationQrCard
 import com.gproust.sprout.ui.sync.SyncScreen
 import com.gproust.sprout.ui.sync.SyncViewModel
@@ -876,6 +877,10 @@ class ScreenshotTest {
             )
         }
         save("13-sync-4-qr")
+        // The code of an invitation file (ADR-0023), without its dialog for the
+        // same reason.
+        show { InvitationFileCard("K7QMX2WD9RTBH4YP", onSend = {}, onDismiss = {}) }
+        save("13-sync-5-file-code")
         app.pairingStore.unpair()
         app.householdDevices.clear()
 

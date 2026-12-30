@@ -184,6 +184,19 @@ fun SyncScreen(
 
     state.invitationQr?.let { InvitationQrDialog(it, onDismiss = vm::hideInvitationQr) }
 
+    state.invitationFile?.let {
+        InvitationFileDialog(it.code, onSend = vm::shareInvitationFile, onDismiss = vm::hideInvitationFile)
+    }
+
+    state.askCode?.let {
+        AskCodeDialog(
+            wrong = it.wrong,
+            busy = state.busy,
+            onCode = vm::unlockInvitation,
+            onDismiss = vm::cancelUnlock,
+        )
+    }
+
     state.outcome?.let { outcome ->
         OutcomeDialog(
             outcome = outcome,

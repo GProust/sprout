@@ -140,6 +140,12 @@ Things that a change can quietly undo:
   so `CAMERA` stays refused, and declaring it would also break that hand-over.
   iOS asks for the camera on the first scan. Both ways an invitation leaves a
   phone, code and file, are behind the owner check: guarding one guards nothing.
+- **Apart, the invitation file is locked by a code Sprout makes up**
+  ([ADR-0023](docs/adr/0023-the-invitation-file-is-locked-by-a-code.md)), sixteen
+  random characters given another way than the file. Never a password the parent
+  picks, never stored, no unlocked variant to write; the iteration count is the
+  format's and never read from the file. Reading an unlocked file stays, for the
+  phones that have not updated. It is not the six-character household code.
 - **`SproutRepository` is the only place that stamps `uid`/`updatedAt`.** Keep
   it that way; a DAO called directly writes an unstamped row, which then loses
   every merge.

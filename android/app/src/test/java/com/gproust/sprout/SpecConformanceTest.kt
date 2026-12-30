@@ -1,6 +1,7 @@
 package com.gproust.sprout
 
 import android.util.Base64
+import com.gproust.sprout.data.sync.InvitationCode
 import com.gproust.sprout.data.sync.SyncCrypto
 import com.gproust.sprout.data.sync.SyncCryptoException
 import com.gproust.sprout.data.sync.SyncInvitation
@@ -223,6 +224,53 @@ class SpecConformanceTest {
                 "tooNew" -> assertThrows(name, SyncInvitationException.TooNew::class.java) {
                     SyncInvitationCodec.decode(bytes, now)
                 }
+                else -> throw AssertionError("unknown expectation $expect in case $name")
+            }
+        }
+    }
+
+    /** The invitation as it is sent, locked by a code (ADR-0023). */
+    @Test
+    fun `the locked invitation file matches the spec`() {
+        val v = vector("invitation-locked.json")
+        assertEquals(InvitationCode.LENGTH, v.getInt("codeLength"))
+        val fields = v.getJSONObject("fields")
+        val fresh = fields.getLong("createdAt") + 1_000
+        val file = v.getJSONObject("document").toString().toByteArray(Charsets.UTF_8)
+
+        assertThrows(SyncInvitationException.Locked::class.java) { SyncInvitationCodec.decode(file, fresh) }
+
+        val codes = v.getJSONArray("codes")
+        for (i in 0 until codes.length()) {
+            val case = codes.getJSONObject(i)
+            val name = case.getString("name")
+            val typed = case.getString("typed")
+            when (val expect = case.getString("expect")) {
+                "accepted" -> {
+                    val read = SyncInvitationCodec.unlock(file, typed, fresh)
+                    assertEquals(name, fields.getString("fromName"), read.fromName)
+                    assertEquals(name, fields.getString("householdId"), read.householdId)
+                    assertArrayEquals(
+                        name,
+                        Base64.decode(fields.getString("secret"), Base64.NO_WRAP),
+                        read.secret.bytes,
+                    )
+                }
+                "wrongCode" -> assertThrows(name, SyncInvitationException.WrongCode::class.java) {
+                    SyncInvitationCodec.unlock(file, typed, fresh)
+                }
+                else -> throw AssertionError("unknown expectation $expect in case $name")
+            }
+        }
+
+        val cases = v.getJSONArray("cases")
+        for (i in 0 until cases.length()) {
+            val case = cases.getJSONObject(i)
+            val name = case.getString("name")
+            val open = { SyncInvitationCodec.unlock(file, v.getString("code"), case.getLong("now")) }
+            when (val expect = case.getString("expect")) {
+                "accepted" -> open()
+                "expired" -> assertThrows(name, SyncInvitationException.Expired::class.java) { open() }
                 else -> throw AssertionError("unknown expectation $expect in case $name")
             }
         }

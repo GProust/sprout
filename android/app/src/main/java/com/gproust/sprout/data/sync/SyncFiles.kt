@@ -44,8 +44,8 @@ object SyncFiles {
      */
     fun stage(context: Context, bytes: ByteArray, fileName: String): Uri {
         val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
-        // The other kind of file too: an invitation carries the household's key
-        // in the clear, and has no business outliving the share it was made for.
+        // The other kind of file too: an invitation carries the household's key,
+        // locked or not, and has no business outliving the share it was made for.
         dir.listFiles()?.forEach { it.delete() }
         val file = File(dir, "$fileName.$EXTENSION")
         file.writeBytes(bytes)

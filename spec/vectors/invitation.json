@@ -37,7 +37,7 @@
     },
     {
       "name": "written by a newer Sprout",
-      "formatVersion": 2,
+      "formatVersion": 3,
       "now": 1757400001000,
       "expect": "tooNew"
     }

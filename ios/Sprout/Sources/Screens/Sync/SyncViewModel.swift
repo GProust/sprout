@@ -83,13 +83,21 @@ final class SyncViewModel {
     private(set) var devices: [HouseholdDevice] = []
     private(set) var busy = false
 
-    /// A file to hand to the share sheet; consumed once shared.
+    /// This phone's data, to hand to the share sheet; consumed once shared.
     var share: SharedFile?
-    /// The subject line that goes with it — different for the two kinds of file.
-    private(set) var shareSubjectKey = "sync_share_data_subject"
     var outcome: SyncOutcome?
     /// The invitation QR code on screen, while it is (ADR-0022).
     var invitationQr: InvitationQr?
+    /// An invitation file ready to send, with the code that opens it (ADR-0023).
+    var invitationFile: InvitationFile?
+    /// A locked invitation was opened, and its code is being asked for.
+    var askingCode = false
+    /// A code was tried and did not open the file.
+    private(set) var wrongCode = false
+    private var lockedInvitation: Data?
+    /// What the right code gave, held until the sheet that asked has gone: an
+    /// alert raised while a sheet is still closing is dropped.
+    private var unlocked: Result<SyncInvitation, Error>?
 
     init(
         repository: SproutRepository,
@@ -111,23 +119,26 @@ final class SyncViewModel {
 
     // MARK: - Making files
 
-    /// An invitation as a file, for a parent who is somewhere else.
+    /// An invitation as a file, for a parent who is somewhere else, locked by a
+    /// code made up for this one file (ADR-0023). The code is kept nowhere: lost,
+    /// it takes another invitation.
     ///
-    /// On the main actor once the phone's owner is recognised, and deliberately:
-    /// this writes one 32-byte key and a name. `exportReplica` is the one that
-    /// reads a year of rows, and it says so.
+    /// Off the main actor, because the lock is slow on purpose.
     func createInvitation(shareStash: Bool) async {
         guard await OwnerCheck.confirm() else { return }
         beginWork()
         defer { busy = false }
 
         do {
-            let url = try SyncFiles.stage(
-                try SyncInvitationCodec.encode(invite(shareStash: shareStash)),
-                named: "sprout-invitation"
-            )
-            shareSubjectKey = "sync_share_invitation_subject"
-            share = SharedFile(url: url)
+            let invitation = invite(shareStash: shareStash)
+            let code = InvitationCode.random()
+            let url = try await Task.detached(priority: .userInitiated) {
+                try SyncFiles.stage(
+                    try SyncInvitationCodec.lock(invitation, code: code),
+                    named: "sprout-invitation"
+                )
+            }.value
+            invitationFile = InvitationFile(url: url, code: code)
         } catch {
             fail("sync_error_unreadable")
         }
@@ -209,7 +220,6 @@ final class SyncViewModel {
                 return try SyncFiles.stage(sealed, named: "sprout-data")
             }.value
 
-            shareSubjectKey = "sync_share_data_subject"
             share = SharedFile(url: url)
         } catch {
             fail("sync_error_unreadable")
@@ -231,10 +241,49 @@ final class SyncViewModel {
         if Self.looksLikeReplica(bytes) {
             await acceptReplica(url, bytes, historyChoice)
         } else {
-            acceptInvitation(unreadable: "sync_error_unreadable") {
-                try SyncInvitationCodec.decode(bytes, now: Clock.millis)
+            do {
+                let invitation = try SyncInvitationCodec.decode(bytes, now: Clock.millis)
+                acceptInvitation(unreadable: "sync_error_unreadable") { invitation }
+            } catch SyncInvitationError.locked {
+                lockedInvitation = bytes
+                unlocked = nil
+                wrongCode = false
+                askingCode = true
+            } catch {
+                acceptInvitation(unreadable: "sync_error_unreadable") { throw error }
             }
         }
+    }
+
+    /// Tries `typed` on the invitation that was opened. A wrong code is asked
+    /// again; anything else closes the sheet, and ``codeSheetClosed()`` says what
+    /// came of it.
+    func unlockInvitation(_ typed: String) async {
+        guard let bytes = lockedInvitation, !busy else { return }
+        busy = true
+        defer { busy = false }
+
+        let now = Clock.millis
+        let result = await Task.detached(priority: .userInitiated) {
+            Result { try SyncInvitationCodec.unlock(bytes, code: typed, now: now) }
+        }.value
+
+        if case .failure(let error) = result, error as? SyncInvitationError == .wrongCode {
+            wrongCode = true
+            return
+        }
+        // Closed while the code was being tried: the parent gave up on it.
+        guard askingCode else { return }
+        unlocked = result
+        askingCode = false
+    }
+
+    func codeSheetClosed() {
+        lockedInvitation = nil
+        wrongCode = false
+        guard let result = unlocked else { return }
+        unlocked = nil
+        acceptInvitation(unreadable: "sync_error_unreadable") { try result.get() }
     }
 
     /// Takes in what the camera read off the other phone's screen (ADR-0022).
