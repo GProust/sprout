@@ -10,13 +10,17 @@
 # - The Kotlin Compose compiler plugin is fully ignored: its version must match
 #   the Kotlin compiler bundled with AGP's built-in Kotlin, never the latest
 #   Kotlin release (see the comment in gradle/libs.versions.toml).
+# - Workflow actions are pinned to a commit, with the release it is beside it:
+#   a tag can be moved to other code, a commit cannot. Dependabot bumps both.
 # - Dependabot does not manage the Gradle wrapper; it is bumped by hand when
 #   AGP raises its minimum.
 
 version: 2
 updates:
   - package-ecosystem: "gradle"
-    directory: "/"
+    # Where the Gradle build lives since ADR-0015. Pointing at a directory with
+    # no build in it fails every run, and only the Dependabot log says so.
+    directory: "/android"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
@@ -47,3 +51,21 @@ updates:
       actions:
         patterns:
           - "*"
+
+  # fastlane and what it pulls in: the listing and release workflows run it with
+  # the App Store Connect key.
+  - package-ecosystem: "bundler"
+    directory: "/ios"
+    schedule:
+      interval: "weekly"
+    groups:
+      fastlane:
+        patterns:
+          - "*"
+        update-types: ["minor", "patch"]
+
+  # GRDB, the one dependency the iOS app ships (ADR-0017).
+  - package-ecosystem: "swift"
+    directory: "/ios/SproutKit"
+    schedule:
+      interval: "weekly"

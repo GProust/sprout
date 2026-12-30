@@ -38,6 +38,9 @@ All notable changes to Sprout are documented here. This project follows
   Your answer is now kept.
 - 😴 **Today's sleep starts at midnight.** A night that began yesterday was counted
   whole in today's total on the dashboard.
+- 🔒 **Brought up to date underneath.** Several of the libraries Sprout is built
+  on, and the tools that build it, have moved to newer releases. Nothing looks or
+  works differently, and Sprout still asks for no internet access.
 
 ## [1.15.0] — 2026-10-22
 
