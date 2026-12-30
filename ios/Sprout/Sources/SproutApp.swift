@@ -17,6 +17,9 @@ struct SproutApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var environment: AppEnvironment?
     @State private var failure: String?
+    /// A file that arrived before the database was open: opening one is often
+    /// what launches the app.
+    @State private var earlyFile: URL?
 
     var body: some Scene {
         WindowGroup {
@@ -43,7 +46,13 @@ struct SproutApp: App {
                         return
                     }
                     #endif
-                    environment = try AppEnvironment.live()
+                    let opened = try AppEnvironment.live()
+                    // A selection left pointing at a baby that is gone is put
+                    // right before anything is filed under it.
+                    _ = try? opened.repository.ensureActiveBaby()
+                    opened.pendingSyncFile = earlyFile ?? opened.pendingSyncFile
+                    earlyFile = nil
+                    environment = opened
                     // A *Give a dose* tapped from the lock screen can launch the
                     // app from cold; the response is waiting by the time the
                     // database is open.
@@ -70,7 +79,11 @@ struct SproutApp: App {
             // the same screen: everything about the file is decided there, by
             // looking at its bytes.
             .onOpenURL { url in
-                environment?.pendingSyncFile = url
+                if let environment {
+                    environment.pendingSyncFile = url
+                } else {
+                    earlyFile = url
+                }
             }
             // The two moments the reminder schedule is rebuilt (ADR-0019).
             //

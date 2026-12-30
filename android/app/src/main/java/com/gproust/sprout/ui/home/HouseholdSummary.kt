@@ -123,8 +123,7 @@ fun summariseHousehold(
  * can never disagree about the same day.
  */
 internal fun sleepMillisSince(sleeps: List<SleepEntity>, dayStart: Long, now: Long): Long =
-    sleeps.filter { it.startTime >= dayStart }
-        .sumOf { ((it.endTime ?: now) - it.startTime).coerceAtLeast(0L) }
+    sleeps.sumOf { ((it.endTime ?: now) - maxOf(it.startTime, dayStart)).coerceAtLeast(0L) }
 
 /**
  * Which breast to offer next: the other one from where the last breastfeed

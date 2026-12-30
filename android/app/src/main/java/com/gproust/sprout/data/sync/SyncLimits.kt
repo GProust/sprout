@@ -10,7 +10,7 @@ package com.gproust.sprout.data.sync
  * open" means "bytes chosen by whoever sent them", and the first thing every
  * decoder does is decide whether they are worth parsing at all.
  *
- * Both ceilings are plausibility checks, not security boundaries: what actually
+ * The ceilings are plausibility checks, not security boundaries: what actually
  * decides whether a replica is yours is the AES-GCM tag in [SyncCrypto]. These
  * only stop a file no Sprout ever wrote from being expensive to refuse.
  */
@@ -29,6 +29,14 @@ object SyncLimits {
      * make each look like it depends on the other.
      */
     const val MAX_FILE_BYTES: Int = 8 * 1024 * 1024
+
+    /**
+     * The largest document a replica may unpack to. A small file can ask for
+     * all the memory there is once decompressed. Well above the file's own
+     * ceiling, because a log is repetitive and shrinks several times over: a
+     * household with years of entries must never reach this.
+     */
+    const val MAX_UNPACKED_BYTES: Int = 64 * 1024 * 1024
 
     /**
      * How deeply a Sprout document may nest.

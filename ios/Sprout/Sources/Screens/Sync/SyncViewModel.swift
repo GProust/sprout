@@ -15,6 +15,11 @@ enum SyncOutcome: Identifiable {
     /// Both phones tracked before pairing, so their entries cannot be matched up
     /// (ADR-0008). The parent decides, once, what the first merge should do.
     case askAboutHistories(URL)
+    /// An invitation was opened, and nothing has changed yet. Joining hands this
+    /// phone's record to whoever wrote the file, and any app can offer Sprout
+    /// one, so the parent says yes before it happens rather than reading about
+    /// it afterwards.
+    case confirmJoin(SyncInvitation, PairingChange)
     /// A key in the catalog, so the sentence is Android's.
     case failed(messageKey: String)
 
@@ -24,6 +29,7 @@ enum SyncOutcome: Identifiable {
         case .merged: return "merged"
         case .secretRotated(let code): return "rotated-\(code)"
         case .askAboutHistories(let url): return "histories-\(url.path)"
+        case .confirmJoin(let invitation, _): return "join-\(invitation.secret.verificationCode())"
         case .failed(let key): return "failed-\(key)"
         }
     }
@@ -69,6 +75,8 @@ final class SyncViewModel {
     private let pairingStore: PairingStore
     private let householdDevices: HouseholdDevices
     private let deviceStore: any DeviceLocalStore
+    /// The ordinary settings: what the reminders are rebuilt from after a merge.
+    private let settings: any DeviceLocalStore
 
     private(set) var pairing: Pairing?
     /// The other phones this one has heard from (ADR-0009).
@@ -80,36 +88,70 @@ final class SyncViewModel {
     /// The subject line that goes with it — different for the two kinds of file.
     private(set) var shareSubjectKey = "sync_share_data_subject"
     var outcome: SyncOutcome?
+    /// The invitation QR code on screen, while it is (ADR-0022).
+    var invitationQr: InvitationQr?
 
     init(
         repository: SproutRepository,
         engine: SyncEngine,
         pairingStore: PairingStore,
         householdDevices: HouseholdDevices,
-        deviceStore: any DeviceLocalStore
+        deviceStore: any DeviceLocalStore,
+        settings: any DeviceLocalStore
     ) {
         self.repository = repository
         self.engine = engine
         self.pairingStore = pairingStore
         self.householdDevices = householdDevices
         self.deviceStore = deviceStore
+        self.settings = settings
         self.pairing = pairingStore.current()
         self.devices = householdDevices.all()
     }
 
     // MARK: - Making files
 
-    /// Starts a pairing: a fresh household and a fresh secret, written to a file
-    /// for the partner to open. This phone is paired the moment it is created —
-    /// it already knows the secret — so its own data is ready to travel.
+    /// An invitation as a file, for a parent who is somewhere else.
     ///
-    /// On the main actor throughout, and deliberately: this writes one 32-byte
-    /// key and a name. `exportReplica` is the one that reads a year of rows, and
-    /// it says so.
-    func createInvitation(shareStash: Bool) {
+    /// On the main actor once the phone's owner is recognised, and deliberately:
+    /// this writes one 32-byte key and a name. `exportReplica` is the one that
+    /// reads a year of rows, and it says so.
+    func createInvitation(shareStash: Bool) async {
+        guard await OwnerCheck.confirm() else { return }
         beginWork()
         defer { busy = false }
 
+        do {
+            let url = try SyncFiles.stage(
+                try SyncInvitationCodec.encode(invite(shareStash: shareStash)),
+                named: "sprout-invitation"
+            )
+            shareSubjectKey = "sync_share_invitation_subject"
+            share = SharedFile(url: url)
+        } catch {
+            fail("sync_error_unreadable")
+        }
+    }
+
+    /// The same invitation as a QR code, for a parent in the room (ADR-0022).
+    func showInvitationQr(shareStash: Bool) async {
+        guard await OwnerCheck.confirm() else { return }
+        beginWork()
+        defer { busy = false }
+
+        do {
+            invitationQr = InvitationQr(
+                text: try SyncInvitationCodec.encodeForQr(invite(shareStash: shareStash))
+            )
+        } catch {
+            fail("sync_qr_error_unreadable")
+        }
+    }
+
+    /// Starts a pairing: a fresh household and a fresh secret, for the partner to
+    /// receive. This phone is paired the moment it is created — it already knows
+    /// the secret — so its own data is ready to travel.
+    private func invite(shareStash: Bool) -> SyncInvitation {
         let pairing: Pairing
         if let existing = pairingStore.current() {
             pairing = existing
@@ -122,8 +164,9 @@ final class SyncViewModel {
             )
             pairingStore.save(pairing)
         }
+        self.pairing = pairing
 
-        let invitation = SyncInvitation(
+        return SyncInvitation(
             householdId: pairing.householdId,
             secret: pairing.secret,
             createdAt: Clock.millis,
@@ -131,17 +174,6 @@ final class SyncViewModel {
             // "an unknown device".
             fromName: (try? repository.parentProfileOnce()?.name) ?? ""
         )
-        do {
-            let url = try SyncFiles.stage(
-                try SyncInvitationCodec.encode(invitation),
-                named: "sprout-invitation"
-            )
-            self.pairing = pairing
-            shareSubjectKey = "sync_share_invitation_subject"
-            share = SharedFile(url: url)
-        } catch {
-            fail("sync_error_unreadable")
-        }
     }
 
     /// This phone's replica, ready to send.
@@ -199,21 +231,54 @@ final class SyncViewModel {
         if Self.looksLikeReplica(bytes) {
             await acceptReplica(url, bytes, historyChoice)
         } else {
-            acceptInvitation(bytes)
+            acceptInvitation(unreadable: "sync_error_unreadable") {
+                try SyncInvitationCodec.decode(bytes, now: Clock.millis)
+            }
         }
     }
 
-    private func acceptInvitation(_ bytes: Data) {
+    /// Takes in what the camera read off the other phone's screen (ADR-0022).
+    func openQr(_ text: String) {
+        beginWork()
+        defer { busy = false }
+        acceptInvitation(unreadable: "sync_qr_error_unreadable") {
+            try SyncInvitationCodec.decodeQr(text, now: Clock.millis)
+        }
+    }
+
+    func noCamera() {
+        fail("sync_qr_error_no_camera")
+    }
+
+    /// Joins the household `read` hands over, whichever way the invitation
+    /// arrived.
+    private func acceptInvitation(unreadable: String, _ read: () throws -> SyncInvitation) {
         let invitation: SyncInvitation
         do {
-            invitation = try SyncInvitationCodec.decode(bytes, now: Clock.millis)
+            invitation = try read()
         } catch SyncInvitationError.expired {
             return fail("sync_error_invitation_expired")
         } catch SyncInvitationError.tooNew {
             return fail("sync_error_too_new")
         } catch {
-            return fail("sync_error_unreadable")
+            return fail(unreadable)
         }
+
+        if let change = pairingChange(from: pairingStore.current(), accepting: invitation) {
+            outcome = .confirmJoin(invitation, change)
+        } else {
+            outcome = .paired(
+                partnerName: invitation.fromName,
+                code: invitation.secret.verificationCode()
+            )
+        }
+    }
+
+    /// The parent's yes to ``SyncOutcome/confirmJoin(_:_:)``; until then nothing
+    /// is saved.
+    func join(_ invitation: SyncInvitation) {
+        beginWork()
+        defer { busy = false }
 
         let existing = pairingStore.current()
         // Re-invited after a rotation, this is the same pairing with a new key —
@@ -227,7 +292,10 @@ final class SyncViewModel {
             shareStash: existing?.shareStash ?? true
         )
         pairingStore.save(pairing)
+        // The phones of the household just left are not in this one.
+        if rejoined == nil { householdDevices.clear() }
         self.pairing = pairing
+        devices = householdDevices.all()
         outcome = .paired(partnerName: invitation.fromName, code: pairing.verificationCode())
     }
 
@@ -236,6 +304,12 @@ final class SyncViewModel {
             return fail("sync_error_not_paired")
         }
         let firstMergeDone = pairingStore.firstMergeDone()
+        let since: Int64? = switch historyChoice {
+        case .fromPairing: pairing.pairedAt
+        case .keepEverything: nil
+        // Not asked this time: what was answered the first time still holds.
+        case nil: pairingStore.historySince()
+        }
         let engine = self.engine
 
         let result = await Task.detached(priority: .userInitiated) { () -> ReplicaResult in
@@ -268,7 +342,6 @@ final class SyncViewModel {
                     && payload.babies.contains(where: { $0.deletedAt == nil })
                 if bothHaveHistory, historyChoice == nil { return .askAboutHistories }
 
-                let since = historyChoice == .fromPairing ? pairing.pairedAt : nil
                 let summary = try engine.merge(payload, since: since)
                 return .merged(
                     summary,
@@ -287,20 +360,16 @@ final class SyncViewModel {
             outcome = .askAboutHistories(url)
         case .merged(let summary, let deviceId, let deviceName):
             pairingStore.markFirstMergeDone()
+            pairingStore.rememberHistorySince(since)
             householdDevices.seen(deviceId: deviceId, name: deviceName, at: Clock.millis)
-            try? selectABabyIfNoneActive()
+            if summary.changed {
+                // The merge writes rows and nothing else: a baby to log against
+                // and the reminders the new entries move are done here.
+                _ = try? repository.ensureActiveBaby()
+                await ReminderScheduler.rebuild(repository: repository, settings: settings)
+            }
             devices = householdDevices.all()
             outcome = .merged(summary)
-        }
-    }
-
-    /// A phone that just adopted its partner's baby has rows but no *active*
-    /// baby — the merge writes data, it does not choose what the dashboard
-    /// shows. Without this, a freshly paired phone opens on an empty screen.
-    private func selectABabyIfNoneActive() throws {
-        guard try repository.activeBabyIdNow() == nil else { return }
-        if let first = try repository.activeBabies().first, let id = first.id {
-            try repository.setActiveBaby(id: id)
         }
     }
 

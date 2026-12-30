@@ -140,5 +140,6 @@ object SyncCrypto {
     }
 
     private fun gunzip(bytes: ByteArray): ByteArray =
-        GZIPInputStream(bytes.inputStream()).use { it.readBytes() }
+        GZIPInputStream(bytes.inputStream())
+            .use { SyncFiles.readCapped(it, SyncLimits.MAX_UNPACKED_BYTES) }
 }

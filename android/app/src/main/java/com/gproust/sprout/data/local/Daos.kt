@@ -344,7 +344,10 @@ interface TreatmentDao {
     suspend fun getById(id: Long): TreatmentEntity?
 
     /** Every active treatment with reminders on — used to (re)schedule alarms, e.g. after a reboot. */
-    @Query("SELECT * FROM treatment WHERE active = 1 AND remindersEnabled = 1 AND deletedAt IS NULL")
+    @Query(
+        "SELECT * FROM treatment WHERE active = 1 AND remindersEnabled = 1 AND deletedAt IS NULL " +
+            "AND babyId IN (SELECT id FROM baby WHERE archived = 0 AND deletedAt IS NULL)",
+    )
     suspend fun activeWithReminders(): List<TreatmentEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -413,7 +416,10 @@ interface MedicineDao {
      * Every active medicine that wants a reminder — what the alarms are
      * (re)built from, after a reboot or after a dose is logged.
      */
-    @Query("SELECT * FROM medicine WHERE active = 1 AND remindWhenDue = 1 AND deletedAt IS NULL")
+    @Query(
+        "SELECT * FROM medicine WHERE active = 1 AND remindWhenDue = 1 AND deletedAt IS NULL " +
+            "AND babyId IN (SELECT id FROM baby WHERE archived = 0 AND deletedAt IS NULL)",
+    )
     suspend fun activeWithReminders(): List<MedicineEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

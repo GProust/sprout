@@ -15,6 +15,20 @@ import Foundation
 /// How long a daily maximum is counted over.
 public let medicineDayMs: Int64 = 24 * 60 * 60 * 1000
 
+/// How far back doses of `medicine` have to be read for its state to be right.
+///
+/// A day covers the daily maximum, but not a wait longer than one: reading only
+/// the last 24 hours, a medicine given every 48 loses its last dose halfway
+/// through and reads as never given. The extra hour keeps the dose that sits on
+/// the boundary itself.
+public func medicineLookbackMs(_ medicine: Medicine) -> Int64 {
+    max(
+        medicineDayMs,
+        Int64(medicine.minIntervalMinutes) * 60_000,
+        Int64(medicine.comfortIntervalMinutes ?? 0) * 60_000
+    ) + 60 * 60 * 1000
+}
+
 /// The three states, in the order a wait passes through them.
 ///
 /// The names say what they mean rather than what colour they are drawn in: a

@@ -10,6 +10,8 @@ import com.gproust.sprout.data.sync.SyncInvitation
 import com.gproust.sprout.data.sync.SyncInvitationCodec
 import com.gproust.sprout.data.sync.SyncInvitationException
 import com.gproust.sprout.data.sync.SyncSecret
+import com.gproust.sprout.ui.sync.PairingChange
+import com.gproust.sprout.ui.sync.pairingChange
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -188,5 +190,75 @@ class PairingTest {
             "a phone that skipped this would silently adopt the other history",
             restored.firstMergeDone(),
         )
+    }
+
+    @Test
+    fun `a keystore that refuses for a moment does not cost the household`() {
+        val secret = SyncSecret.random()
+        store.save(pairing(secret))
+        store.markFirstMergeDone()
+
+        val sulking = PairingStore(
+            context,
+            object : SecretVault {
+                override fun wrap(bytes: ByteArray): String = error("not now")
+                override fun unwrap(blob: String): ByteArray = throw java.security.ProviderException("busy")
+            },
+        )
+        assertNull("not usable just now", sulking.current())
+
+        assertArrayEquals(secret.bytes, store.current()!!.secret.bytes)
+        assertTrue(store.firstMergeDone())
+    }
+
+    @Test
+    fun `a secret sealed by another handset's key is not a pairing any more`() {
+        store.save(pairing())
+        val otherPhone = PairingStore(
+            context,
+            object : SecretVault {
+                override fun wrap(bytes: ByteArray): String = error("unused")
+                override fun unwrap(blob: String): ByteArray = throw javax.crypto.AEADBadTagException()
+            },
+        )
+
+        assertNull(otherPhone.current())
+        assertNull("cleared, not merely unreadable", store.current())
+    }
+
+    @Test
+    fun `the history choice outlives a rotation and goes with the household`() {
+        store.save(pairing())
+        assertNull(store.historySince())
+
+        store.rememberHistorySince(now)
+        store.rotateSecret(now + 500_000)
+        assertEquals(now, store.historySince())
+
+        store.markFirstMergeDone()
+        store.save(pairing().copy(householdId = "household-2"))
+        assertNull(store.historySince())
+        assertFalse("another household asks its own question", store.firstMergeDone())
+
+        store.rememberHistorySince(now)
+        store.unpair()
+        assertNull(store.historySince())
+    }
+
+    @Test
+    fun `an invitation says what it would change`() {
+        val secret = SyncSecret.random()
+        fun invitation(household: String, secret: SyncSecret) =
+            SyncInvitation(household, secret, createdAt = now, fromName = "Alex")
+        val current = pairing(secret)
+
+        assertEquals(PairingChange.JOIN, pairingChange(null, invitation("household-1", secret)))
+        assertEquals(PairingChange.REPLACE, pairingChange(current, invitation("household-2", secret)))
+        // Asked about too: a removed phone still knows the household's id.
+        assertEquals(
+            PairingChange.RENEW,
+            pairingChange(current, invitation("household-1", SyncSecret.random())),
+        )
+        assertNull(pairingChange(current, invitation("household-1", secret)))
     }
 }

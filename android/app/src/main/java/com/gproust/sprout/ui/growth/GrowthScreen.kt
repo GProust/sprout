@@ -46,6 +46,7 @@ import com.gproust.sprout.ui.common.AddEntryFab
 import com.gproust.sprout.ui.common.AddEntrySheet
 import com.gproust.sprout.ui.common.ConfirmDeleteDialog
 import com.gproust.sprout.ui.common.DatePickerField
+import com.gproust.sprout.ui.common.DecimalField
 import com.gproust.sprout.ui.common.EmptyHint
 import com.gproust.sprout.ui.common.EntryCard
 import com.gproust.sprout.ui.common.FieldLabel
@@ -53,12 +54,14 @@ import com.gproust.sprout.ui.common.NotesField
 import com.gproust.sprout.ui.common.NumberField
 import com.gproust.sprout.ui.common.SproutTopBar
 import com.gproust.sprout.ui.common.formatDate
+import com.gproust.sprout.ui.common.parseDecimal
 import com.gproust.sprout.ui.help.HelpButton
 import com.gproust.sprout.ui.help.HelpPage
 import com.gproust.sprout.ui.rememberSproutViewModelFactory
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 class GrowthViewModel(private val repository: SproutRepository) : ViewModel() {
     val growth = repository.growth
@@ -202,6 +205,15 @@ private fun WeightChart(
     }
 }
 
+/**
+ * A length typed in centimetres, in the whole millimetres it is stored in.
+ *
+ * A baby is measured to the half centimetre, and with either separator: 52,5 is
+ * 525 mm. Null for a field left empty.
+ */
+internal fun millimetresFromCm(typed: String): Int? =
+    parseDecimal(typed)?.let { (it * 10).roundToInt() }
+
 @Composable
 private fun GrowthForm(onAdd: (GrowthEntity) -> Unit) {
     var weight by remember { mutableStateOf("") }
@@ -218,14 +230,14 @@ private fun GrowthForm(onAdd: (GrowthEntity) -> Unit) {
         suffix = stringResource(R.string.unit_g),
     )
     FieldLabel(stringResource(R.string.field_height))
-    NumberField(
+    DecimalField(
         label = stringResource(R.string.field_height),
         value = height,
         onChange = { height = it },
         suffix = stringResource(R.string.unit_cm),
     )
     FieldLabel(stringResource(R.string.field_head))
-    NumberField(
+    DecimalField(
         label = stringResource(R.string.field_head_short),
         value = head,
         onChange = { head = it },
@@ -246,14 +258,16 @@ private fun GrowthForm(onAdd: (GrowthEntity) -> Unit) {
     Spacer(Modifier.height(12.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Button(
-            enabled = weight.isNotBlank() || height.isNotBlank() || head.isNotBlank(),
+            enabled = weight.toIntOrNull() != null ||
+                millimetresFromCm(height) != null ||
+                millimetresFromCm(head) != null,
             onClick = {
                 onAdd(
                     GrowthEntity(
                         time = date,
                         weightGrams = weight.toIntOrNull(),
-                        heightMm = height.toIntOrNull()?.let { it * 10 },
-                        headMm = head.toIntOrNull()?.let { it * 10 },
+                        heightMm = millimetresFromCm(height),
+                        headMm = millimetresFromCm(head),
                         notes = notes.ifBlank { null },
                     ),
                 )

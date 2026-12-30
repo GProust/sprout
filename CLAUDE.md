@@ -111,7 +111,7 @@ accident. The **why** is in
 [ADR-0007](docs/adr/0007-partner-sync-by-direct-device-to-device-exchange.md)
 (direct device-to-device merge),
 [ADR-0008](docs/adr/0008-pairing-by-invitation-and-the-first-merge.md) (pairing
-by invitation file, no QR; the first merge adopts),
+by invitation; the first merge adopts),
 [ADR-0009](docs/adr/0009-the-household-is-a-group-not-a-pair.md) (a household,
 removal by rotating the secret),
 [ADR-0010](docs/adr/0010-automatic-exchange-over-bluetooth-when-the-app-is-open.md)
@@ -120,13 +120,26 @@ removal by rotating the secret),
 phone carry). Read the relevant one before changing behaviour — what syncs, what
 doesn't, and how conflicts resolve are decided there, not per-PR.
 
-Five things that a change can quietly undo:
+Things that a change can quietly undo:
 
 - **Deleting is two paths.** An ordinary delete flags the row (`deletedAt`);
   "permanently delete a baby" erases the rows and keeps only their uids in the
   `tombstone` table, so the deletion still travels without the data lingering.
   Both are compacted after `TOMBSTONE_RETENTION_DAYS`. Every read filters
   `deletedAt IS NULL` — a forgotten filter shows deleted entries again.
+- **An invitation changes nothing until the parent accepts it**
+  ([ADR-0021](docs/adr/0021-joining-a-household-is-confirmed.md)), a new key for
+  the same household included: the household's id proves nothing. And the answer
+  to "only from now on" (`historySince`) goes with every merge, on every route —
+  a replica always carries the whole record.
+- **Together, the invitation is a QR code**
+  ([ADR-0022](docs/adr/0022-pairing-by-qr-code-when-together.md)): the same
+  document as the file, ten minutes instead of a day, through the same
+  confirmation. It is never a link, which another app could claim. Android reads
+  it from one photo taken by the phone's own camera app, and deletes the photo —
+  so `CAMERA` stays refused, and declaring it would also break that hand-over.
+  iOS asks for the camera on the first scan. Both ways an invitation leaves a
+  phone, code and file, are behind the owner check: guarding one guards nothing.
 - **`SproutRepository` is the only place that stamps `uid`/`updatedAt`.** Keep
   it that way; a DAO called directly writes an unstamped row, which then loses
   every merge.

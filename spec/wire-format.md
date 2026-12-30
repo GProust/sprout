@@ -109,13 +109,37 @@ expires and is accepted once.
 ```
 
 - `createdAt` is epoch milliseconds. Valid for **24 h**, inclusive at the
-  boundary: `now - createdAt > 86400000` is expired.
+  boundary: `now - createdAt > 86400000` is expired. So is a date more than 24 h
+  *ahead* of the reader, `createdAt - now > 86400000`: two clocks disagree by
+  minutes, and an invitation dated next year would otherwise be valid until then.
+  Compare without subtracting from `createdAt`, which is the file's to choose
+  and can be made to overflow.
 - `formatVersion` above the reader's own is *tooNew*, and must be reported as
   such rather than as an unreadable file — the user can act on "update Sprout".
 - `fromName` is optional and may be empty.
 - Key order is not significant.
 
 **Vector:** `invitation.json`
+
+### Shown as a QR code
+
+Two phones in the same room pass the same document as a QR code instead of a file
+([ADR-0022](../docs/adr/0022-pairing-by-qr-code-when-together.md)). The code
+encodes the JSON above, with three differences:
+
+- **The text is printable ASCII.** Every character outside `0x20`–`0x7e` is
+  written as a JSON `\uXXXX` escape (UTF-16 units, lowercase hex), so no reader
+  has to guess which character set the code was written in.
+- **`fromName` is at most 24 UTF-16 units**, cut without splitting a surrogate
+  pair, so that a long name cannot make the code too dense to read.
+- **It is valid for 10 min** on either side of the reader's clock, inclusive at
+  the boundary, rather than 24 h. The reader applies the window of the way the
+  document arrived.
+
+It is **not a link**, and must not become one: a link can be claimed by another
+app, or end up in a browser's history, with the household's key inside it.
+
+**Vector:** `invitation-qr.json`
 
 ---
 

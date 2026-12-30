@@ -13,7 +13,6 @@ import androidx.core.content.ContextCompat
 import com.gproust.sprout.MainActivity
 import com.gproust.sprout.R
 import com.gproust.sprout.SproutApplication
-import com.gproust.sprout.data.MEDICINE_DAY_MS
 import com.gproust.sprout.data.MedicineLevel
 import com.gproust.sprout.data.SproutRepository
 import com.gproust.sprout.data.local.MedicineEntity
@@ -73,14 +72,17 @@ class MedicineReminderReceiver : BroadcastReceiver() {
                     MedicineReminders.schedule(
                         context,
                         medicine,
-                        app.repository.recentDosesOf(medicine.uid, MEDICINE_DAY_MS),
+                        app.repository.recentDosesOf(medicine),
                     )
                     return@launch
                 }
 
                 if (!medicine.active || !medicine.remindWhenDue) return@launch
+                // A baby no longer tracked is not reminded about. Restoring one
+                // re-arms its alarms.
+                val baby = app.repository.activeBaby(medicine.babyId) ?: return@launch
 
-                val doses = app.repository.recentDosesOf(medicine.uid, MEDICINE_DAY_MS)
+                val doses = app.repository.recentDosesOf(medicine)
                 val readiness = medicineReadiness(medicine, doses, System.currentTimeMillis())
 
                 // Still too soon: something moved after the alarm was armed.
@@ -92,8 +94,7 @@ class MedicineReminderReceiver : BroadcastReceiver() {
                     return@launch
                 }
 
-                val babyName = app.repository.babyName(medicine.babyId)
-                notify(context, medicine, babyName)
+                notify(context, medicine, baby.name)
             } finally {
                 pending.finish()
             }
@@ -106,7 +107,7 @@ class MedicineReminderReceiver : BroadcastReceiver() {
             MedicineReminders.schedule(
                 context,
                 medicine,
-                repository.recentDosesOf(medicine.uid, MEDICINE_DAY_MS),
+                repository.recentDosesOf(medicine),
             )
         }
     }

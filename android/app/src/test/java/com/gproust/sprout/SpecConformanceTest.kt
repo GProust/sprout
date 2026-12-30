@@ -228,6 +228,52 @@ class SpecConformanceTest {
         }
     }
 
+    /** The same invitation shown as a QR code rather than sent (ADR-0022). */
+    @Test
+    fun `the invitation qr text matches the spec`() {
+        val v = vector("invitation-qr.json")
+        assertEquals(SyncInvitation.QR_VALID_FOR_MS, v.getLong("validForMs"))
+        assertEquals(SyncInvitation.QR_MAX_NAME_UNITS, v.getInt("maxNameUnits"))
+        val text = v.getString("text")
+        val fields = v.getJSONObject("fields")
+
+        val cases = v.getJSONArray("cases")
+        for (i in 0 until cases.length()) {
+            val case = cases.getJSONObject(i)
+            val name = case.getString("name")
+            val now = case.getLong("now")
+            when (val expect = case.getString("expect")) {
+                "accepted" -> {
+                    val read = SyncInvitationCodec.decodeQr(text, now)
+                    assertEquals(name, fields.getString("fromName"), read.fromName)
+                    assertEquals(name, fields.getString("householdId"), read.householdId)
+                    assertArrayEquals(
+                        name,
+                        Base64.decode(fields.getString("secret"), Base64.NO_WRAP),
+                        read.secret.bytes,
+                    )
+                }
+                "expired" -> assertThrows(name, SyncInvitationException.Expired::class.java) {
+                    SyncInvitationCodec.decodeQr(text, now)
+                }
+                else -> throw AssertionError("unknown expectation $expect in case $name")
+            }
+        }
+
+        val names = v.getJSONArray("names")
+        for (i in 0 until names.length()) {
+            val case = names.getJSONObject(i)
+            val written = SyncInvitationCodec.encodeForQr(
+                SyncInvitation("household-1", SyncSecret.random(), 1_000, case.getString("fromName")),
+            )
+            assertEquals(
+                case.getString("name"),
+                case.getString("expect"),
+                SyncInvitationCodec.decodeQr(written, now = 1_000).fromName,
+            )
+        }
+    }
+
     /**
      * The replica document, against a vector Node wrote.
      *

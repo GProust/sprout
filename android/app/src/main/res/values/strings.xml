@@ -557,7 +557,21 @@
     <string name="home_more">More</string>
     <string name="sync_intro_title">One record, every phone in the household</string>
     <string name="sync_intro_body">Invite the other parent — or a grandparent who has the baby regularly. Once a phone has joined, everyone can send their entries across and Sprout merges them: no account, no server, and nothing kept anywhere but your own phones.</string>
-    <string name="sync_invite">Invite a phone</string>
+    <string name="sync_together_title">When you\'re together</string>
+    <string name="sync_apart_title">When you\'re apart</string>
+    <string name="sync_qr_show">Show the invitation QR code</string>
+    <string name="sync_qr_scan">Scan an invitation QR code</string>
+    <string name="sync_qr_scan_hint">Your camera app opens to take one photo of the code. Sprout reads it, then deletes it.</string>
+    <string name="sync_qr_scan_aim">Point the camera at the code on the other phone.</string>
+    <string name="sync_qr_title">Scan this with the other phone</string>
+    <string name="sync_qr_body">On the other phone, open this same page in Sprout and tap “Scan an invitation QR code”. The code holds the key to your record, so don\'t let anyone else photograph it. It works for 10 minutes.</string>
+    <string name="sync_qr_description">Invitation QR code</string>
+    <string name="sync_qr_done">Done</string>
+    <string name="sync_qr_error_unreadable">No Sprout invitation could be read. Hold the phone steady, fill the picture with the code and try again.</string>
+    <string name="sync_qr_error_no_camera">Sprout can\'t reach a camera on this phone. If you turned the camera off for Sprout, you can allow it again in the phone\'s settings. Opening an invitation file works without one.</string>
+    <string name="sync_unlock_title">Confirm it\'s you</string>
+    <string name="sync_unlock_reason">The invitation holds the key to your baby\'s record.</string>
+    <string name="sync_invite">Send an invitation file</string>
     <string name="sync_open_invitation">Open an invitation I was sent</string>
     <string name="sync_channel_warning">The invitation carries the key to your record, and anyone who has it can read and add to everything shared. Send it through something private — a messaging app, Quick Share, Bluetooth — and not anywhere public.</string>
     <string name="sync_code_title">Your household code</string>
@@ -573,6 +587,15 @@
     <string name="sync_unpair_confirm">This phone will stop sending and opening the household\'s files. Everything already saved here stays.</string>
     <string name="sync_share_invitation_subject">Sprout invitation</string>
     <string name="sync_share_data_subject">Sprout entries</string>
+    <string name="sync_confirm_join_title">Join this household?</string>
+    <string name="sync_confirm_renew_title">Accept the household\'s new key?</string>
+    <string name="sync_confirm_replace_title">Leave your household for this one?</string>
+    <string name="sync_confirm_code">This invitation carries the household code %1$s.</string>
+    <string name="sync_confirm_code_named">This invitation carries the name “%1$s” and the household code %2$s.</string>
+    <string name="sync_confirm_join_body">Its phones will read everything this one shares about the babies, and can add to it. Accept only if someone you know has just sent you this, and shows the same code.</string>
+    <string name="sync_confirm_renew_body">This is the household you are already in, with another key. That is expected after a phone has been removed. If nobody told you, ask before accepting: a removed phone could write this too.</string>
+    <string name="sync_confirm_replace_body">This phone is already in a household. Accepting takes it out of that one: what is saved here stays, but the two stop sharing. The phones of the new one will read everything this one shares. Accept only if you were expecting this.</string>
+    <string name="sync_confirm_accept">Accept</string>
     <string name="sync_paired_title">Paired</string>
     <string name="sync_paired_body">Your household code is %1$s. Check that the other phones show the same one.</string>
     <string name="sync_paired_body_named">Joined %1$s\'s household. Your code is %2$s — check that the other phones show the same one.</string>
@@ -591,6 +614,7 @@
         <item quantity="other">%d entries removed</item>
     </plurals>
     <string name="sync_failed_title">Nothing was merged</string>
+    <string name="sync_error_unexpected">Something went wrong. Try again.</string>
     <string name="sync_error_not_paired">Join a household first.</string>
     <string name="sync_error_unreadable">This file is not a Sprout invitation or a Sprout export.</string>
     <string name="sync_error_wrong_phone">This file was not sent by a phone in your household, or it was damaged on the way.</string>
@@ -759,7 +783,7 @@
     <string name="help_babies_how">Tap “Add a baby” and give a name and a date of birth. “Make active” picks the baby the logs open on. You can edit a name or a birth date at any time.\n\n“Stop tracking” hides a baby from the dashboard and keeps their history; bring them back from “Not tracking” whenever you like.</string>
     <string name="help_babies_good_to_know">Deleting a baby is for good: everything logged for them is erased, on this phone and, at the next exchange, on the household\'s other phones. Your pumping and your wellbeing are yours, so they stay.</string>
     <string name="help_sharing_purpose">One record for every phone in the household — the other parent\'s, a grandparent\'s — with no account and no server.</string>
-    <string name="help_sharing_how">Tap “Invite a phone” and send the invitation through an app you trust; on the other phone, tap “Open an invitation I was sent”. Both phones then show the same six-character household code: read it to each other once.\n\nAfter that, “Send my entries” and “Open a file I was sent” bring phones up to date from anywhere. Where this phone offers it, Sprout can also exchange on its own over Bluetooth when you\'re together with Sprout open.</string>
+    <string name="help_sharing_how">Together, tap “Show the invitation QR code” on one phone and “Scan an invitation QR code” on the other. Your phone asks for your fingerprint, your face or its own code before it shows the invitation. Apart, tap “Send an invitation file” and send it through an app you trust; on the other phone, tap “Open an invitation I was sent”. Either way, check who the invitation names and tap “Accept”. Both phones then show the same six-character household code: read it to each other once.\n\nAfter that, “Send my entries” and “Open a file I was sent” bring phones up to date from anywhere. Where this phone offers it, Sprout can also exchange on its own over Bluetooth when you\'re together with Sprout open.</string>
     <string name="help_sharing_good_to_know">Everything about the babies travels, and the milk stash too unless you switch off “Share expressed milk”. Your wellbeing and check-ins never do. Everyone in the household sees everything shared and can add to it.\n\nRemoving a phone changes the household\'s key, so every phone that stays needs a fresh invitation; the removed phone keeps what it already has. A phone restored from a backup arrives with the record but not in the household: send it a new invitation.</string>
     <string name="help_report_purpose">A record of what you\'ve logged for one baby, to hand to a doctor: a PDF to read or print, and a spreadsheet of the entries.</string>
     <string name="help_report_how">Pick the period, whose exact dates are shown before anything is made, and choose what to include. Then tap “PDF report” or “Spreadsheet” and pick where to send it. “Protect with a password” puts both files in one encrypted zip.</string>

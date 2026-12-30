@@ -11,9 +11,17 @@ import Security
 public protocol DeviceLocalStore: AnyObject, Sendable {
     func data(forKey key: String) -> Data?
     func set(_ value: Data?, forKey key: String)
+
+    /// Whether `key` is known not to be here, as opposed to not readable just
+    /// now. The two look the same to ``data(forKey:)``, and only one of them is
+    /// a reason to give something up.
+    func isAbsent(_ key: String) -> Bool
 }
 
 public extension DeviceLocalStore {
+    /// True of any store whose reads cannot fail.
+    func isAbsent(_ key: String) -> Bool { data(forKey: key) == nil }
+
     func string(forKey key: String) -> String? {
         data(forKey: key).flatMap { String(data: $0, encoding: .utf8) }
     }
@@ -95,6 +103,12 @@ public final class KeychainStore: DeviceLocalStore, @unchecked Sendable {
         var item: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess else { return nil }
         return item as? Data
+    }
+
+    /// The keychain can refuse for a moment — the phone locked, the service not
+    /// up yet — and only `errSecItemNotFound` says the item is not there.
+    public func isAbsent(_ key: String) -> Bool {
+        SecItemCopyMatching(baseQuery(key) as CFDictionary, nil) == errSecItemNotFound
     }
 
     public func set(_ value: Data?, forKey key: String) {

@@ -123,4 +123,50 @@ final class SyncInvitationTests: XCTestCase {
             XCTAssertEqual(error as? SyncInvitationError, .unreadable)
         }
     }
+
+    // MARK: - As a QR code (ADR-0022)
+
+    /// The text a code carries, written by neither app.
+    func testReadsTheQrTextInTheVector() throws {
+        let vector = try Vectors.load("invitation-qr.json")
+        let text = try XCTUnwrap(vector["text"] as? String)
+        let fields = try XCTUnwrap(vector["fields"] as? [String: Any])
+        XCTAssertEqual((vector["validForMs"] as? NSNumber)?.int64Value, SyncInvitation.qrValidForMs)
+        XCTAssertEqual((vector["maxNameUnits"] as? NSNumber)?.intValue, SyncInvitation.qrMaxNameUnits)
+
+        for testCase in try Vectors.cases(in: "invitation-qr.json") {
+            let name = try XCTUnwrap(testCase["name"] as? String)
+            let now = try XCTUnwrap((testCase["now"] as? NSNumber)?.int64Value)
+            if testCase["expect"] as? String == "accepted" {
+                let invitation = try SyncInvitationCodec.decodeQr(text, now: now)
+                XCTAssertEqual(invitation.fromName, fields["fromName"] as? String, name)
+                XCTAssertEqual(invitation.householdId, fields["householdId"] as? String, name)
+                XCTAssertEqual(invitation.secret.bytes.base64EncodedString(), fields["secret"] as? String, name)
+            } else {
+                XCTAssertThrowsError(try SyncInvitationCodec.decodeQr(text, now: now), name) {
+                    XCTAssertEqual($0 as? SyncInvitationError, .expired, name)
+                }
+            }
+        }
+    }
+
+    func testWritesPrintableAsciiAndCutsALongName() throws {
+        let vector = try Vectors.load("invitation-qr.json")
+        let names = try XCTUnwrap(vector["names"] as? [[String: Any]])
+        XCTAssertFalse(names.isEmpty)
+        for testCase in names + [["name": "accents", "fromName": "Zoé 🌱", "expect": "Zoé 🌱"]] {
+            let invitation = SyncInvitation(
+                householdId: "household-1",
+                secret: .random(),
+                createdAt: 1_757_400_000_000,
+                fromName: try XCTUnwrap(testCase["fromName"] as? String)
+            )
+            let text = try SyncInvitationCodec.encodeForQr(invitation)
+            XCTAssertTrue(text.utf8.allSatisfy { (0x20...0x7e).contains($0) })
+
+            let read = try SyncInvitationCodec.decodeQr(text, now: invitation.createdAt)
+            XCTAssertEqual(read.fromName, testCase["expect"] as? String)
+            XCTAssertEqual(read.secret, invitation.secret)
+        }
+    }
 }

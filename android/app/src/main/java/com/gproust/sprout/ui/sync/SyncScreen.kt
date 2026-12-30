@@ -43,6 +43,7 @@ import com.gproust.sprout.R
 import com.gproust.sprout.data.sync.HouseholdDevice
 import com.gproust.sprout.data.sync.MergeSummary
 import com.gproust.sprout.data.sync.SyncFiles
+import com.gproust.sprout.data.sync.SyncInvitation
 import com.gproust.sprout.data.sync.nearby.NearbyPermissions
 import com.gproust.sprout.ui.common.SproutTopBar
 import com.gproust.sprout.ui.help.HelpButton
@@ -86,6 +87,17 @@ fun SyncScreen(
         vm.setNearbyEnabled(ok)
         if (ok) vm.syncNearby(userAsked = true)
     }
+
+    // An invitation is the household's key, by file as much as by QR code, so
+    // neither leaves before the phone has recognised its owner (ADR-0022).
+    val shareStash = state.pairing?.shareStash ?: true
+    val inviteBy = rememberOwnerCheck { by ->
+        when (by) {
+            InviteBy.QR -> vm.showInvitationQr(shareStash)
+            InviteBy.FILE -> vm.createInvitation(shareStash)
+        }
+    }
+    val scanQr = rememberQrPhoto(onPhoto = vm::openQrPhoto, onNoCamera = vm::noCamera)
 
     // No automatic window here: that one belongs to the app coming to the
     // foreground (MainActivity), so it happens wherever in the app the parents
@@ -137,7 +149,9 @@ fun SyncScreen(
             val pairing = state.pairing
             if (pairing == null) {
                 NotPairedSection(
-                    onInvite = { vm.createInvitation(shareStash = true) },
+                    onShowQr = { inviteBy(InviteBy.QR) },
+                    onScanQr = scanQr,
+                    onInvite = { inviteBy(InviteBy.FILE) },
                     onOpenFile = { picker.launch(arrayOf("*/*")) },
                 )
             } else {
@@ -157,7 +171,9 @@ fun SyncScreen(
                     onSyncNow = { vm.syncNearby(userAsked = true) },
                     onSend = { vm.exportReplica() },
                     onReceive = { picker.launch(arrayOf("*/*")) },
-                    onInviteAgain = { vm.createInvitation(shareStash = pairing.shareStash) },
+                    onShowQr = { inviteBy(InviteBy.QR) },
+                    onScanQr = scanQr,
+                    onInviteAgain = { inviteBy(InviteBy.FILE) },
                     onShareStash = vm::setShareStash,
                     onRemoveDevice = { vm.removeDevice(it) },
                     onUnpair = vm::unpair,
@@ -165,6 +181,8 @@ fun SyncScreen(
             }
         }
     }
+
+    state.invitationQr?.let { InvitationQrDialog(it, onDismiss = vm::hideInvitationQr) }
 
     state.outcome?.let { outcome ->
         OutcomeDialog(
@@ -174,12 +192,18 @@ fun SyncScreen(
                 vm.dismissOutcome()
                 vm.open(uri, choice)
             },
+            onJoin = vm::join,
         )
     }
 }
 
 @Composable
-private fun NotPairedSection(onInvite: () -> Unit, onOpenFile: () -> Unit) {
+private fun NotPairedSection(
+    onShowQr: () -> Unit,
+    onScanQr: () -> Unit,
+    onInvite: () -> Unit,
+    onOpenFile: () -> Unit,
+) {
     Text(stringResource(R.string.sync_intro_title), style = MaterialTheme.typography.titleMedium)
     Text(
         stringResource(R.string.sync_intro_body),
@@ -187,7 +211,21 @@ private fun NotPairedSection(onInvite: () -> Unit, onOpenFile: () -> Unit) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(4.dp))
-    Button(onClick = onInvite, modifier = Modifier.fillMaxWidth()) {
+    Text(stringResource(R.string.sync_together_title), style = MaterialTheme.typography.titleSmall)
+    Button(onClick = onShowQr, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.sync_qr_show))
+    }
+    OutlinedButton(onClick = onScanQr, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.sync_qr_scan))
+    }
+    Text(
+        stringResource(R.string.sync_qr_scan_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.sync_apart_title), style = MaterialTheme.typography.titleSmall)
+    OutlinedButton(onClick = onInvite, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.sync_invite))
     }
     OutlinedButton(onClick = onOpenFile, modifier = Modifier.fillMaxWidth()) {
@@ -211,6 +249,8 @@ private fun PairedSection(
     onSyncNow: () -> Unit,
     onSend: () -> Unit,
     onReceive: () -> Unit,
+    onShowQr: () -> Unit,
+    onScanQr: () -> Unit,
     onInviteAgain: () -> Unit,
     onShareStash: (Boolean) -> Unit,
     onRemoveDevice: (String) -> Unit,
@@ -316,6 +356,8 @@ private fun PairedSection(
     }
 
     Spacer(Modifier.height(8.dp))
+    TextButton(onClick = onShowQr) { Text(stringResource(R.string.sync_qr_show)) }
+    TextButton(onClick = onScanQr) { Text(stringResource(R.string.sync_qr_scan)) }
     TextButton(onClick = onInviteAgain) { Text(stringResource(R.string.sync_invite_again)) }
     TextButton(onClick = { confirmUnpair = true }) { Text(stringResource(R.string.sync_unpair)) }
 
@@ -361,8 +403,25 @@ private fun OutcomeDialog(
     outcome: SyncOutcome,
     onDismiss: () -> Unit,
     onHistoryChoice: (Uri, HistoryChoice) -> Unit,
+    onJoin: (SyncInvitation) -> Unit,
 ) {
     when (outcome) {
+        is SyncOutcome.ConfirmJoin -> AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text(outcomeTitle(outcome)) },
+            text = {
+                Text(outcomeBody(outcome), Modifier.verticalScroll(rememberScrollState()))
+            },
+            confirmButton = {
+                TextButton(onClick = { onJoin(outcome.invitation) }) {
+                    Text(stringResource(R.string.sync_confirm_accept))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+
         is SyncOutcome.AskAboutHistories -> AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.sync_histories_title)) },
@@ -396,6 +455,13 @@ private fun outcomeTitle(outcome: SyncOutcome): String = when (outcome) {
     is SyncOutcome.NobodyNearby -> stringResource(R.string.sync_nearby_nobody_title)
     is SyncOutcome.SecretRotated -> stringResource(R.string.sync_rotated_title)
     is SyncOutcome.AskAboutHistories -> ""
+    is SyncOutcome.ConfirmJoin -> stringResource(
+        when (outcome.change) {
+            PairingChange.JOIN -> R.string.sync_confirm_join_title
+            PairingChange.RENEW -> R.string.sync_confirm_renew_title
+            PairingChange.REPLACE -> R.string.sync_confirm_replace_title
+        },
+    )
 }
 
 @Composable
@@ -411,6 +477,22 @@ private fun outcomeBody(outcome: SyncOutcome): String = when (outcome) {
     is SyncOutcome.NobodyNearby -> stringResource(R.string.sync_nearby_nobody_body)
     is SyncOutcome.SecretRotated -> stringResource(R.string.sync_rotated_body, outcome.code)
     is SyncOutcome.AskAboutHistories -> ""
+    is SyncOutcome.ConfirmJoin -> {
+        val code = outcome.invitation.secret.verificationCode()
+        val from = if (outcome.invitation.fromName.isBlank()) {
+            stringResource(R.string.sync_confirm_code, code)
+        } else {
+            stringResource(R.string.sync_confirm_code_named, outcome.invitation.fromName, code)
+        }
+        val what = stringResource(
+            when (outcome.change) {
+                PairingChange.JOIN -> R.string.sync_confirm_join_body
+                PairingChange.RENEW -> R.string.sync_confirm_renew_body
+                PairingChange.REPLACE -> R.string.sync_confirm_replace_body
+            },
+        )
+        "$from\n\n$what"
+    }
 }
 
 /**

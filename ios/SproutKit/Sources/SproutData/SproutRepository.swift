@@ -174,6 +174,37 @@ public final class SproutRepository: @unchecked Sendable {
 
     public func restoreBaby(id: Int64) throws {
         try setArchived(id: id, archived: false)
+        try ensureActiveBaby()
+    }
+
+    /// Makes sure the selected baby is one that can be logged against, and
+    /// returns it: `nil` only when no baby is tracked at all. From Android's
+    /// `ensureActiveBaby`.
+    ///
+    /// The selection is this phone's, but what it points at is not. A merge can
+    /// archive the selected baby or erase it, and a restore can bring back the
+    /// only one there is; none of those touch the selection. Left pointing at
+    /// nobody, or at a baby no card shows, every entry made afterwards vanished
+    /// behind a form that closed as if it had saved. Called after a merge, on
+    /// launch, and before anything is written.
+    @discardableResult
+    public func ensureActiveBaby() throws -> Int64? {
+        let (id, moved) = try database.write { db -> (Int64?, Bool) in
+            var profile = try ParentProfile.fetchOne(db, key: ParentProfile.singletonId)
+            let tracked = Column("archived") == false && Column("deletedAt") == nil
+            let selected = profile?.activeBabyId
+            if let selected,
+               try Baby.filter(Column("id") == selected && tracked).fetchCount(db) > 0 {
+                return (selected, false)
+            }
+            let fallback = try Baby.filter(tracked).order(Column("birthDate")).fetchOne(db)?.id
+            guard fallback != selected else { return (fallback, false) }
+            profile?.activeBabyId = fallback
+            try profile?.update(db)
+            return (fallback, true)
+        }
+        if moved { Task { await onWidgetDataChanged() } }
+        return id
     }
 
     private func setArchived(id: Int64, archived: Bool) throws {
@@ -349,14 +380,21 @@ public final class SproutRepository: @unchecked Sendable {
         }
     }
 
-    /// Every tracked baby's doses since `since`.
+    /// Every tracked baby's doses since `windowStart`, or since earlier when a
+    /// medicine has a wait that reaches further back than the household's week.
     ///
     /// The window has to be wider than the daily maximum's, not equal to it: a
     /// medicine whose minimum wait is longer than a day would otherwise read as
     /// never given, and so as ready, on the one screen that says whether it is.
-    public func householdMedicineDoses(since: Int64) -> AsyncValueObservation<[MedicineDose]> {
+    public func householdMedicineDoses(windowStart: Int64) -> AsyncValueObservation<[MedicineDose]> {
         observe { db in
-            try MedicineDose
+            let lookback = try Medicine
+                .filter(Column("active") == true && Column("deletedAt") == nil)
+                .fetchAll(db)
+                .map(medicineLookbackMs)
+                .max() ?? 0
+            let since = windowStart - max(0, lookback - householdWindowMs)
+            return try MedicineDose
                 .filter(Column("time") >= since && Column("deletedAt") == nil)
                 .order(Column("time").desc)
                 .fetchAll(db)
@@ -377,7 +415,7 @@ public final class SproutRepository: @unchecked Sendable {
     // MARK: - Writes
 
     public func addFeeding(_ feeding: Feeding) throws {
-        guard let babyId = try activeBabyIdNow() else { return }
+        guard let babyId = try ensureActiveBaby() else { return }
         try addFeeding(feeding, for: babyId)
     }
 
@@ -409,7 +447,7 @@ public final class SproutRepository: @unchecked Sendable {
                 try Baby.filter(Column("uid") == uid && Column("deletedAt") == nil).fetchOne(db)?.id
             }
         }
-        guard let babyId = try startedForId ?? activeBabyIdNow() else { return nil }
+        guard let babyId = try startedForId ?? ensureActiveBaby() else { return nil }
         try addFeeding(feeding, for: babyId)
         return babyId
     }
@@ -506,7 +544,7 @@ public final class SproutRepository: @unchecked Sendable {
     }
 
     public func addSleep(_ sleep: Sleep) throws {
-        guard let babyId = try activeBabyIdNow() else { return }
+        guard let babyId = try ensureActiveBaby() else { return }
         try upsert(sleep, babyId: babyId)
     }
 
@@ -522,14 +560,14 @@ public final class SproutRepository: @unchecked Sendable {
     public func deleteSleep(_ sleep: Sleep) throws { try softDelete(sleep) }
 
     public func addDiaper(_ diaper: Diaper) throws {
-        guard let babyId = try activeBabyIdNow() else { return }
+        guard let babyId = try ensureActiveBaby() else { return }
         try upsert(diaper, babyId: babyId)
     }
 
     public func deleteDiaper(_ diaper: Diaper) throws { try softDelete(diaper) }
 
     public func addGrowth(_ growth: Growth) throws {
-        guard let babyId = try activeBabyIdNow() else { return }
+        guard let babyId = try ensureActiveBaby() else { return }
         try upsert(growth, babyId: babyId)
     }
 
@@ -537,7 +575,7 @@ public final class SproutRepository: @unchecked Sendable {
 
     @discardableResult
     public func addTreatment(_ treatment: Treatment) throws -> Int64? {
-        guard let babyId = try activeBabyIdNow() else { return nil }
+        guard let babyId = try ensureActiveBaby() else { return nil }
         let timestamp = now()
         return try database.write { db in
             var copy = treatment
@@ -562,7 +600,7 @@ public final class SproutRepository: @unchecked Sendable {
 
     @discardableResult
     public func addMedicine(_ medicine: Medicine) throws -> Int64? {
-        guard let babyId = try activeBabyIdNow() else { return nil }
+        guard let babyId = try ensureActiveBaby() else { return nil }
         let timestamp = now()
         return try database.write { db in
             var copy = medicine
@@ -612,7 +650,7 @@ public final class SproutRepository: @unchecked Sendable {
     /// Records a dose as given.
     @discardableResult
     public func addMedicineDose(_ dose: MedicineDose) throws -> Int64? {
-        guard let babyId = try activeBabyIdNow() else { return nil }
+        guard let babyId = try ensureActiveBaby() else { return nil }
         let timestamp = now()
         return try database.write { db in
             var copy = dose
@@ -662,10 +700,12 @@ public final class SproutRepository: @unchecked Sendable {
 
     public func deleteMedicineDose(_ dose: MedicineDose) throws { try softDelete(dose) }
 
-    /// The doses of one medicine within the last `windowMs` — everything the
-    /// traffic light and the daily count need, and nothing more.
-    public func recentDoses(of medicineUid: String, withinMs windowMs: Int64) throws -> [MedicineDose] {
-        let since = now() - windowMs
+    /// The doses of `medicine` that can still count for something — everything
+    /// the traffic light and the daily count need, and nothing more. How far
+    /// back that goes depends on its own waits (``medicineLookbackMs(_:)``).
+    public func recentDoses(of medicine: Medicine) throws -> [MedicineDose] {
+        let since = now() - medicineLookbackMs(medicine)
+        let medicineUid = medicine.uid
         return try database.read { db in
             try MedicineDose
                 .filter(Column("medicineUid") == medicineUid)
@@ -870,7 +910,7 @@ public final class SproutRepository: @unchecked Sendable {
     /// Notes an allergy on the active baby, or saves a correction to one.
     public func saveAllergy(_ allergy: Allergy) throws {
         if allergy.id == nil {
-            guard let babyId = try activeBabyIdNow() else { return }
+            guard let babyId = try ensureActiveBaby() else { return }
             try upsert(allergy, babyId: babyId)
         } else {
             try upsert(allergy, babyId: allergy.babyId)

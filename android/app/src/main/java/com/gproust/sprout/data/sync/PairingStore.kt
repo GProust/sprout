@@ -2,10 +2,12 @@ package com.gproust.sprout.data.sync
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.core.content.edit
 import java.security.KeyStore
+import javax.crypto.BadPaddingException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -52,6 +54,7 @@ class KeystoreVault(private val alias: String = DEFAULT_ALIAS) : SecretVault {
                     alias,
                     KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
                 )
+                    .setKeySize(KEY_BITS)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                     .build(),
@@ -64,6 +67,9 @@ class KeystoreVault(private val alias: String = DEFAULT_ALIAS) : SecretVault {
         private const val PROVIDER = "AndroidKeyStore"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val IV_BYTES = 12
+
+        /** Said rather than left to each handset's default. Only a key made from now on. */
+        private const val KEY_BITS = 256
         private const val TAG_BITS = 128
     }
 }
@@ -106,14 +112,21 @@ class PairingStore(
      * and a phone that keeps it while claiming to be unpaired would skip
      * ADR-0008's question — "keep both histories, or share from the pairing
      * forward" — the next time it is invited into a household.
+     *
+     * Only for a failure that will still be one tomorrow, though. A Keystore can
+     * also refuse for a moment — busy, restarting, not ready yet after a boot —
+     * and forgetting the household over that would send a family looking for a
+     * new invitation for nothing. That reads as not paired *now*, and is asked
+     * again next time.
      */
     fun current(): Pairing? {
         val prefs = prefs()
         val householdId = prefs.getString(KEY_HOUSEHOLD, null) ?: return null
         val wrapped = prefs.getString(KEY_SECRET, null) ?: return null
-        val secret = runCatching { SyncSecret(vault.unwrap(wrapped)) }.getOrNull()
-        if (secret == null) {
-            unpair()
+        val secret = try {
+            SyncSecret(vault.unwrap(wrapped))
+        } catch (e: Exception) {
+            if (e.isPermanent()) unpair()
             return null
         }
         return Pairing(
@@ -124,10 +137,30 @@ class PairingStore(
         )
     }
 
+    /** Whether what is stored will never open, rather than not opening just now. */
+    private fun Exception.isPermanent(): Boolean = when (this) {
+        // Sealed by another handset's key, or altered (AEADBadTagException).
+        is BadPaddingException,
+        is KeyPermanentlyInvalidatedException,
+        // Not base64, too short to hold a nonce, or not the size of a secret.
+        is IllegalArgumentException,
+        is IndexOutOfBoundsException,
+        -> true
+        else -> false
+    }
+
     fun isPaired(): Boolean = current() != null
 
     fun save(pairing: Pairing) {
+        val before = prefs().getString(KEY_HOUSEHOLD, null)
         prefs().edit {
+            // Another household is another history: what was answered about the
+            // last one says nothing about this one, so ADR-0008's question is
+            // asked again.
+            if (before != null && before != pairing.householdId) {
+                remove(KEY_FIRST_MERGE_DONE)
+                remove(KEY_HISTORY_SINCE)
+            }
             putString(KEY_HOUSEHOLD, pairing.householdId)
             putString(KEY_SECRET, vault.wrap(pairing.secret.bytes))
             putLong(KEY_PAIRED_AT, pairing.pairedAt)
@@ -173,12 +206,28 @@ class PairingStore(
         remove(KEY_PAIRED_AT)
         remove(KEY_SHARE_STASH)
         remove(KEY_FIRST_MERGE_DONE)
+        remove(KEY_HISTORY_SINCE)
     }
 
     /** Whether a replica has ever been merged — the first one asks an extra question. */
     fun firstMergeDone(): Boolean = prefs().getBoolean(KEY_FIRST_MERGE_DONE, false)
 
     fun markFirstMergeDone() = prefs().edit { putBoolean(KEY_FIRST_MERGE_DONE, true) }
+
+    /**
+     * The cut-off chosen with "from now on" (ADR-0008), or null for "keep
+     * everything". Every merge applies it, not only the one that asked: the
+     * other phone sends its whole record each time, so an answer used once
+     * would let the entries it kept out back in at the next exchange.
+     *
+     * Kept apart from [Pairing.pairedAt], which moves when the secret is
+     * rotated; the answer does not.
+     */
+    fun historySince(): Long? = prefs().getLong(KEY_HISTORY_SINCE, 0L).takeIf { it > 0L }
+
+    fun rememberHistorySince(since: Long?) = prefs().edit {
+        if (since == null) remove(KEY_HISTORY_SINCE) else putLong(KEY_HISTORY_SINCE, since)
+    }
 
     private fun prefs() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -189,5 +238,6 @@ class PairingStore(
         const val KEY_PAIRED_AT = "sync_paired_at"
         const val KEY_SHARE_STASH = "sync_share_stash"
         const val KEY_FIRST_MERGE_DONE = "sync_first_merge_done"
+        const val KEY_HISTORY_SINCE = "sync_history_since"
     }
 }

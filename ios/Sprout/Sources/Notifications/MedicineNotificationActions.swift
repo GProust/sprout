@@ -41,7 +41,7 @@ final class MedicineNotificationActions: NSObject, UNUserNotificationCenterDeleg
     /// The app, once it has opened its database.
     private var environment: AppEnvironment?
 
-    /// Doses tapped before the database was open.
+    /// Doses tapped when the database would not open.
     ///
     /// Tapping *Give a dose* on the lock screen can launch the app from cold,
     /// and the response arrives before the first frame. Dropping it would lose
@@ -116,6 +116,10 @@ final class MedicineNotificationActions: NSObject, UNUserNotificationCenterDeleg
     }
 
     private func give(medicineId: Int64, at time: Int64) {
+        // iOS can run this with no window ever coming up, and a dose that waited
+        // for one would be gone with the process. So the database is opened from
+        // here; only a phone where that fails leaves it waiting.
+        if environment == nil { environment = try? AppEnvironment.live() }
         guard environment != nil else {
             pending.append((medicineId: medicineId, at: time))
             return

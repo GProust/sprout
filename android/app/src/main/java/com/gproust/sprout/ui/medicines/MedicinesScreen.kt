@@ -57,7 +57,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gproust.sprout.R
-import com.gproust.sprout.data.MEDICINE_DAY_MS
 import com.gproust.sprout.data.MedicineReadiness
 import com.gproust.sprout.data.SproutRepository
 import com.gproust.sprout.data.local.MedicineDoseEntity
@@ -165,7 +164,7 @@ class MedicinesViewModel(
      * previous one.
      */
     private suspend fun rearm(medicine: MedicineEntity) {
-        val doses = repository.recentDosesOf(medicine.uid, MEDICINE_DAY_MS)
+        val doses = repository.recentDosesOf(medicine)
         MedicineReminders.schedule(context, medicine, doses)
     }
 }

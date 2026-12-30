@@ -209,7 +209,43 @@ write('invitation.json', {
     { name: 'fresh', now: invitation.createdAt + 1000, expect: 'accepted' },
     { name: 'just inside the window', now: invitation.createdAt + 24 * 60 * 60 * 1000, expect: 'accepted' },
     { name: 'just outside it', now: invitation.createdAt + 24 * 60 * 60 * 1000 + 1, expect: 'expired' },
+    // A clock a day fast is a phone; one further ahead than that is a file that
+    // would stay valid for as long as its author liked.
+    { name: 'dated a day ahead', now: invitation.createdAt - 24 * 60 * 60 * 1000, expect: 'accepted' },
+    { name: 'dated further ahead', now: invitation.createdAt - 24 * 60 * 60 * 1000 - 1, expect: 'expired' },
     { name: 'written by a newer Sprout', formatVersion: 2, now: invitation.createdAt + 1000, expect: 'tooNew' },
+  ],
+})
+
+// ----------------------------------------------------- the invitation, as a QR code
+
+// The same document, shown rather than sent (§4). Two things differ: the text is
+// pure ASCII, so that no reader has to guess a character set, and the window is
+// minutes rather than a day, because both phones are in the same room.
+const QR_VALID_FOR_MS = 10 * 60 * 1000
+const QR_MAX_NAME_UNITS = 24
+const asciiOnly = (text) =>
+  text.replace(/[^\x20-\x7e]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
+const qrInvitation = { ...invitation, fromName: 'Zoé 🌱' }
+
+write('invitation-qr.json', {
+  note: 'What an invitation QR code encodes: the invitation document as one line of printable ASCII.',
+  validForMs: QR_VALID_FOR_MS,
+  maxNameUnits: QR_MAX_NAME_UNITS,
+  text: asciiOnly(JSON.stringify(qrInvitation)),
+  fields: qrInvitation,
+  names: [
+    { name: 'short', fromName: 'Alex', expect: 'Alex' },
+    { name: 'cut at the limit', fromName: 'a'.repeat(30), expect: 'a'.repeat(24) },
+    // The 24th unit is the first half of an emoji: the whole emoji goes, never half.
+    { name: 'never cut through a surrogate pair', fromName: 'a'.repeat(23) + '🌱', expect: 'a'.repeat(23) },
+  ],
+  cases: [
+    { name: 'fresh', now: invitation.createdAt + 1000, expect: 'accepted' },
+    { name: 'just inside the window', now: invitation.createdAt + QR_VALID_FOR_MS, expect: 'accepted' },
+    { name: 'just outside it', now: invitation.createdAt + QR_VALID_FOR_MS + 1, expect: 'expired' },
+    { name: 'ahead by the window', now: invitation.createdAt - QR_VALID_FOR_MS, expect: 'accepted' },
+    { name: 'dated further ahead', now: invitation.createdAt - QR_VALID_FOR_MS - 1, expect: 'expired' },
   ],
 })
 

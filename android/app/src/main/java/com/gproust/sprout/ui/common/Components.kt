@@ -424,7 +424,7 @@ fun DatePickerField(
     }
     if (open) {
         val state = rememberDatePickerState(
-            initialSelectedDateMillis = millis,
+            initialSelectedDateMillis = pickerMillis(millis),
             selectableDates = if (allowFuture) DatePickerDefaults.AllDates else PastOrToday,
         )
         DatePickerDialog(
@@ -432,11 +432,7 @@ fun DatePickerField(
             confirmButton = {
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { picked ->
-                        // Preserve the time-of-day from the previous value.
-                        val prev = Instant.ofEpochMilli(millis).atZone(zone())
-                        val newDate = Instant.ofEpochMilli(picked).atZone(ZoneId.of("UTC")).toLocalDate()
-                        val combined = newDate.atTime(prev.toLocalTime()).atZone(zone()).toInstant().toEpochMilli()
-                        onChange(combined)
+                        onChange(withPickedDay(millis, picked))
                     }
                     open = false
                 }) { Text(stringResource(R.string.action_ok)) }
