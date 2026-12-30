@@ -1,0 +1,61 @@
+{
+  "note": "An invitation file: the invitation document sealed under PBKDF2-HMAC-SHA256(code).",
+  "code": "K7QMX2WD9RTBH4YP",
+  "codeLength": 16,
+  "alphabet": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+  "iterations": 200000,
+  "keyHex": "988b66ce7f15141c5283e369314e52d2c19a4082db5b9797d7b452b328d50b90",
+  "associatedData": "sprout-invitation:2",
+  "document": {
+    "formatVersion": 2,
+    "salt": "UFFSU1RVVldYWVpbXF1eXw==",
+    "nonce": "YGFiY2RlZmdoaWpr",
+    "sealed": "zDjii0WB1/+dTD6olC9lWWemoW9tYc9uj7yrDsIfZPRj0cFd0AV334uwa2K6jjI/Gykx54y4gDbjAS7Zf+UI4z3f+X122EO+RZXr0zwOgb0Br0pstYzerSn1Kh/n8ySWyijCWz5wjpOmg2Km6jBpZK7lp5tjS4y3t4LYU3qgzhIGnobTbzJhyqvj/byo9f1+oKrupY+r4tXAoQGqIyIch7KWYJkXhXVJCanFVPs="
+  },
+  "fields": {
+    "formatVersion": 1,
+    "householdId": "household-vector",
+    "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "createdAt": 1757400000000,
+    "fromName": "Zoé 🌱"
+  },
+  "codes": [
+    {
+      "name": "as shown",
+      "typed": "K7QM X2WD 9RTB H4YP",
+      "expect": "accepted"
+    },
+    {
+      "name": "lower case with dashes",
+      "typed": " k7qm-x2wd-9rtb-h4yp\n",
+      "expect": "accepted"
+    },
+    {
+      "name": "one character off",
+      "typed": "K7QM X2WD 9RTB H4YQ",
+      "expect": "wrongCode"
+    },
+    {
+      "name": "one character short",
+      "typed": "K7QM X2WD 9RTB H4Y",
+      "expect": "wrongCode"
+    },
+    {
+      "name": "nothing",
+      "typed": "",
+      "expect": "wrongCode"
+    }
+  ],
+  "cases": [
+    {
+      "name": "just inside the window",
+      "now": 1757486400000,
+      "expect": "accepted"
+    },
+    {
+      "name": "just outside it",
+      "now": 1757486400001,
+      "expect": "expired"
+    }
+  ]
+}

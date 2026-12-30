@@ -55,6 +55,7 @@ import com.gproust.sprout.data.SproutRepository
 import com.gproust.sprout.data.local.BabyEntity
 import com.gproust.sprout.notifications.FeedingReminders
 import com.gproust.sprout.notifications.GrowthSpurtReminders
+import com.gproust.sprout.notifications.Reminders
 import com.gproust.sprout.notifications.effectiveFeedingReminder
 import com.gproust.sprout.ui.common.ChoiceChips
 import com.gproust.sprout.ui.common.DatePickerField
@@ -98,7 +99,11 @@ class ProfileViewModel(
 
     fun setActive(id: Long) = viewModelScope.launch { repository.setActiveBaby(id) }
     fun archive(id: Long) = viewModelScope.launch { repository.archiveBaby(id) }
-    fun restore(id: Long) = viewModelScope.launch { repository.restoreBaby(id) }
+    fun restore(id: Long) = viewModelScope.launch {
+        repository.restoreBaby(id)
+        // Its reminders went quiet while it was put away.
+        Reminders.rearmAll(context, repository)
+    }
     fun delete(id: Long) = viewModelScope.launch { repository.deleteBaby(id) }
 
     /**

@@ -44,8 +44,8 @@ repository, sharing the format two phones sync over rather than sharing code.
 - **🏠 Dashboard** — baby's age, today's feeds, sleep total and diaper count, and time since the
   last feed, at a glance.
 - **🏠 Sharing with your household** — one baby's record, on the phones of everyone looking after
-  them, with **no account, no server and no cloud storage**. You pair by sending an invitation file
-  through whatever channel you already use; after that the phones exchange **encrypted** replicas
+  them, with **no account, no server and no cloud storage**. You pair by scanning a QR code, or
+  by sending an invitation file locked with a code when you're apart; after that the phones exchange **encrypted** replicas
   that merge without duplicating or overwriting anything. On Android 12+ it can also happen
   **automatically over Bluetooth** when you're in the same room with the app open — a few seconds
   of looking, never a background service, and never the location permission. Your own check-ins

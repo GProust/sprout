@@ -1,9 +1,9 @@
 # Privacy Policy — Sprout
 
-_Last updated: 2026-10-22 — see [Change history](#change-history) at the end._
+_Last updated: 2026-12-30 — see [Change history](#change-history) at the end._
 
-Sprout is a newborn and postpartum tracker for Android. This policy explains
-what the app does — and does not do — with your information.
+Sprout is a newborn and postpartum tracker for Android and iPhone. This policy
+explains what the app does — and does not do — with your information.
 
 ## The short version
 
@@ -14,7 +14,7 @@ what the app does — and does not do — with your information.
 Everything you log — feeding (including the foods a solid meal was made of),
 sleep, diapers, growth measurements, the medicines you set up and the doses you
 give, the mother's postpartum check-ins, and your profile details — is saved in
-a private database (Room/SQLite) **on your device only**.
+a private database (SQLite) **on your device only**.
 
 - There are **no user accounts** and no sign-in.
 - There is **no cloud sync** and **no server** operated by us.
@@ -33,14 +33,20 @@ to **your own Google account settings** — this is a feature of the Android
 operating system, not something Sprout sends or controls. The same applies to
 the copy Android makes when you set up a new phone from your old one.
 
-Sprout tells Android what to include, so that moving to a new phone brings your
+On iPhone it is the same with **iCloud Backup**, a backup made to your computer,
+and the copy made when you set up a new iPhone from your old one: they may
+include Sprout's data, according to your own Apple settings.
+
+On both, this is arranged so that moving to a new phone brings your
 record and your settings with you. One thing is deliberately left out: the
 identifier this particular phone uses when sharing with your household — it
 describes the handset rather than you, and copying it would leave two phones
 claiming to be the same one.
 
-**Your household's sharing key never travels.** It is locked to the phone's
-own secure hardware, so the copy in a backup cannot be opened anywhere else.
+**Your household's sharing key never travels.** On Android it is locked by a key
+the phone's own keystore holds, so the copy in a backup cannot be opened anywhere
+else. On iPhone it is kept in the keychain, marked for this device only, so no
+backup can restore it to another one.
 A new phone therefore starts unpaired: to share again, ask a phone that is
 already in your household for a fresh invitation.
 
@@ -180,8 +186,29 @@ after them — usually two parents, sometimes a grandparent as well. It works
 **without any server and without any cloud storage**, ours or anyone else's:
 
 - The phones exchange a file **directly**, either by you sending it through an
-  app you already use (a messaging app, Quick Share, Bluetooth), or — if you
-  turn it on — automatically over Bluetooth when they are a few metres apart.
+  app you already use (a messaging app, Quick Share, AirDrop), or — between
+  Android phones, if you turn it on — automatically over Bluetooth when they are
+  a few metres apart. The iPhone app does not use Bluetooth.
+- **Joining a household asks you first.** Opening an invitation shows who it says
+  it is from and a code to compare with their phone, and nothing changes until
+  you accept.
+- **An invitation file is locked.** It carries the key to your household's record,
+  encrypted with a code that Sprout makes up and shows only to you. Give that code
+  another way than the file, by phone or text message: someone who has both can
+  read your record. Sprout keeps no copy of the code. If you use *Copy the code*,
+  it goes through your phone's clipboard. A file made by an older version of
+  Sprout is not locked.
+- **Together, you can join by scanning a QR code** instead of sending a file. The
+  code holds that same key, so it goes from one phone's screen to the other
+  phone's camera and through no other app's servers. It works for ten minutes,
+  and only from inside Sprout.
+  On Android, Sprout asks your phone's own camera app for one photo, reads the
+  code in it and deletes it. On iPhone, Sprout reads the code live through the
+  camera, and no picture is taken.
+- **Your phone checks that it is you** — fingerprint, face or the phone's own
+  code — before it shows that code or makes an invitation file. Your phone does
+  the check and only tells Sprout whether it passed: Sprout never sees your
+  fingerprint, your face or your code.
 - What travels is **encrypted** with a key that exists only on the phones you
   have paired. Nobody else can read it, including us and including whichever
   app carried the file.
@@ -226,9 +253,11 @@ Not tapping them changes nothing about how the app works.
 
 Sprout requests **no internet permission**. The app cannot open a network
 connection at all — that is not a promise about our intentions, it is something
-you can verify for yourself by looking at the app's manifest.
+you can verify for yourself by looking at the Android app's manifest. iPhone has no such permission to look
+up; there, the app contains no code that opens a network connection, and every
+build is checked for it.
 
-If — and only if — you switch on automatic sharing with nearby phones, Sprout
+On Android, if — and only if — you switch on automatic sharing with nearby phones, Sprout
 asks for permission to **find and connect to nearby devices** (Bluetooth). It is
 declared `neverForLocation`, which tells Android the app must not use it to work
 out where you are, and Sprout never asks for the location permission at all. The
@@ -236,7 +265,10 @@ scan is used solely to spot a phone from your own household, lasts a few seconds
 when you open the app, and never runs in the background.
 
 Sprout also asks to show notifications, if you turn on reminders or a breastfeed
-on the lock screen.
+on the lock screen. On iPhone, Sprout also asks for the **camera** the
+first time you scan an invitation QR code, and for **Face ID** the first time you
+make an invitation. It asks for nothing else. On Android, Sprout has no camera
+permission.
 
 ## Changes to this policy
 
@@ -248,6 +280,23 @@ source repository with a new "Last updated" date.
 Every change to this policy, with what actually changed. The repository keeps
 the full history, but a policy you have to run `git log` to understand is not
 one you can check.
+
+### 2026-12-30
+
+- **This policy now says that it covers the iPhone app too**, and what differs
+  there: iCloud and computer backups, where the household's key is kept, and
+  which permissions the iPhone app asks for. It no longer
+  declares a use of Bluetooth, which it never made.
+- Added **joining by QR code** and the check that it is you before an invitation
+  is made. The iPhone app now asks for the camera, to read that code, and for
+  Face ID. The Android app asks for no new permission. Neither keeps a picture.
+- **Invitation files are now locked by a code**, which you pass on separately.
+  Before, the file held the household's key in readable form.
+- **Joining a household now asks first**, and the section on sharing says so.
+  Before, opening an invitation was enough to change the household this phone
+  shares with. If you chose to share only from the pairing onwards, that answer
+  now holds for every later exchange, not just the first.
+- Nothing about what Sprout collects or sends to anyone has changed.
 
 ### 2026-10-22
 

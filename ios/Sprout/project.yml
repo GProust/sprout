@@ -71,12 +71,20 @@ targets:
         # gives the user the per-app language picker in iOS Settings, which is
         # why AppLocale.kt has no counterpart on this side.
         CFBundleLocalizations: [en, fr, de, es, it, pl, pt]
-        # ADR-0010 and ADR-0016: the radio is used only while the app is open.
-        # No background mode is declared and none should be — that would be a
-        # claim this app does not make.
-        NSBluetoothAlwaysUsageDescription: >-
-          Sprout uses Bluetooth only while it is open, to sync this baby's record
-          with the other phones in your household. Nothing is sent anywhere else.
+        # No Bluetooth usage string, and so no Bluetooth: the radio of ADR-0016 is
+        # still to be written on this side, and a permission text for something
+        # the app does not do is one more thing to explain to App Review. It comes
+        # back in the commit that brings the radio.
+        # ADR-0022: the camera reads the other phone's invitation QR code, and only
+        # while that sheet is open. No picture is taken or kept.
+        NSCameraUsageDescription: >-
+          Sprout uses the camera only to read the invitation QR code on another
+          phone. No picture is taken, kept or sent.
+        # ADR-0022: an invitation is the household's key, so the phone recognises
+        # its owner before showing one. The passcode always works instead.
+        NSFaceIDUsageDescription: >-
+          Sprout checks that it is you before it shows an invitation, because the
+          invitation holds the key to your baby's record.
         # The one way in from outside (ADR-0014). Android's manifest offers
         # Sprout for a file another app hands it; this is the same door, and it
         # is the same size: one type, ours, and nothing else. A replica arriving

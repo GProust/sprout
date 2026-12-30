@@ -173,6 +173,9 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    // Draws the invitation QR code and reads one out of a photo (ADR-0022).
+    // Plain Java with no manifest, so it can bring no permission with it.
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

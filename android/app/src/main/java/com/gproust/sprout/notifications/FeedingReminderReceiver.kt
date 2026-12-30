@@ -54,8 +54,13 @@ class FeedingReminderReceiver : BroadcastReceiver() {
 
                 val last = app.repository.lastFeedTime(babyId) ?: return@launch
                 val now = System.currentTimeMillis()
-                // A feed logged after this alarm was armed would have re-armed it; guard anyway.
-                if (!feedingReminderOverdue(last, now, eff.intervalMinutes)) return@launch
+                // A feed that arrived from another phone, or an interval made
+                // longer, moved the moment. This alarm is spent, so arm the next
+                // one rather than leave the baby with none.
+                if (!feedingReminderOverdue(last, now, eff.intervalMinutes)) {
+                    FeedingReminders.rescheduleForBaby(context, app.repository, babyId)
+                    return@launch
+                }
 
                 notify(context, babyId, baby.name, now - last)
             } finally {

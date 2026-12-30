@@ -101,6 +101,65 @@ final class PairingStoreTests: XCTestCase {
         XCTAssertNil(store.current())
     }
 
+    /// A keychain that will not answer for a moment.
+    private final class SulkingStore: DeviceLocalStore, @unchecked Sendable {
+        let inner = InMemoryStore()
+        var sulking = false
+        func data(forKey key: String) -> Data? { sulking ? nil : inner.data(forKey: key) }
+        func set(_ value: Data?, forKey key: String) { inner.set(value, forKey: key) }
+        func isAbsent(_ key: String) -> Bool { !sulking && inner.isAbsent(key) }
+    }
+
+    func testAKeychainThatWillNotAnswerDoesNotCostTheHousehold() {
+        let sulking = SulkingStore()
+        store = PairingStore(settings: settings, deviceOnly: sulking)
+        let saved = pair()
+        store.markFirstMergeDone()
+
+        sulking.sulking = true
+        XCTAssertNil(store.current(), "not usable just now")
+
+        sulking.sulking = false
+        XCTAssertEqual(store.current()?.secret, saved.secret)
+        XCTAssertTrue(store.firstMergeDone())
+    }
+
+    // MARK: - "From now on"
+
+    func testTheHistoryChoiceOutlivesARotationAndGoesWithTheHousehold() {
+        _ = pair()
+        XCTAssertNil(store.historySince())
+
+        store.rememberHistorySince(1_700_000_000_000)
+        store.rotateSecret(now: 1_700_000_500_000)
+        XCTAssertEqual(store.historySince(), 1_700_000_000_000)
+
+        store.markFirstMergeDone()
+        store.save(Pairing(householdId: "household-2", secret: .random(), pairedAt: 1, shareStash: true))
+        XCTAssertNil(store.historySince())
+        XCTAssertFalse(store.firstMergeDone(), "another household asks its own question")
+
+        store.rememberHistorySince(5)
+        store.unpair()
+        XCTAssertNil(store.historySince())
+    }
+
+    // MARK: - Opening an invitation
+
+    func testAnInvitationSaysWhatItWouldChange() {
+        let secret = SyncSecret.random()
+        func invitation(_ household: String, _ secret: SyncSecret) -> SyncInvitation {
+            SyncInvitation(householdId: household, secret: secret, createdAt: 0, fromName: "Alex")
+        }
+        let current = Pairing(householdId: "household-1", secret: secret, pairedAt: 0, shareStash: true)
+
+        XCTAssertEqual(pairingChange(from: nil, accepting: invitation("household-1", secret)), .join)
+        XCTAssertEqual(pairingChange(from: current, accepting: invitation("household-2", secret)), .replace)
+        // Asked about too: a removed phone still knows the household's id.
+        XCTAssertEqual(pairingChange(from: current, accepting: invitation("household-1", .random())), .renew)
+        XCTAssertNil(pairingChange(from: current, accepting: invitation("household-1", secret)))
+    }
+
     // MARK: - Removal
 
     func testRotatingTheSecretKeepsTheHouseholdAndChangesTheCode() throws {

@@ -130,6 +130,41 @@ public func nextTreatmentTrigger(
     return trigger
 }
 
+/// Whether one repeating daily trigger says everything `treatment` needs.
+///
+/// iOS fires a repeating trigger from the moment it is set, with no first day and
+/// no last, so it only fits a course that has begun and has no end.
+public func treatmentRepeatsDaily(_ treatment: Treatment, now: Int64) -> Bool {
+    treatment.intervalDays <= 1
+        && treatment.endDate == nil
+        && CalendarDay(millis: treatment.startDate) <= CalendarDay(millis: now)
+}
+
+/// The next moments `treatment` is due at `minuteOfDay`, for the courses a
+/// repeating trigger cannot express.
+///
+/// A fortnight of a daily course and four of a longer cycle: iOS cannot work the
+/// next one out by itself, so what is set here is all a parent who does not open
+/// the app will hear.
+public func upcomingTreatmentTriggers(
+    treatment: Treatment,
+    minuteOfDay: Int,
+    now: Int64
+) -> [Int64] {
+    var triggers: [Int64] = []
+    var after = now
+    for _ in 0..<(treatment.intervalDays <= 1 ? 14 : 4) {
+        guard let trigger = nextTreatmentTrigger(
+            treatment: treatment,
+            minuteOfDay: minuteOfDay,
+            after: after
+        ) else { break }
+        triggers.append(trigger)
+        after = trigger
+    }
+    return triggers
+}
+
 private func moment(_ day: CalendarDay, minuteOfDay: Int) -> Int64 {
     SproutFormat.settingTime(
         hour: minuteOfDay / 60,

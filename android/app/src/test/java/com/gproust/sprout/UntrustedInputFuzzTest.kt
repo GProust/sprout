@@ -55,6 +55,8 @@ class UntrustedInputFuzzTest {
         const val SEED = 20260908L
         const val ITERATIONS = 2_000
         const val SESSION_ITERATIONS = 300
+        const val UNLOCK_ITERATIONS = 60
+        const val CODE = "K7QMX2WD9RTBH4YP"
         const val NOW = 1_757_000_000_000L
         const val SCHEMA = 16
     }
@@ -70,6 +72,9 @@ class UntrustedInputFuzzTest {
             fromName = "Alex",
         ),
     )
+
+    /** The same one as a file, locked by [CODE]. */
+    private val locked: ByteArray = SyncInvitationCodec.lock(SyncInvitationCodec.decode(invitation, NOW), CODE)
 
     /** A valid payload: the JSON that lives inside a sealed replica. */
     private val payload: ByteArray = SyncPayloadCodec.encode(
@@ -104,6 +109,30 @@ class UntrustedInputFuzzTest {
     fun `an invitation from anywhere is read or refused, never anything else`() {
         fuzz(invitation, ITERATIONS, SyncInvitationException::class.java, "invitation") {
             SyncInvitationCodec.decode(it, now = NOW)
+        }
+    }
+
+    /** The envelope of a locked file, before any code is asked for (ADR-0023). */
+    @Test
+    fun `a locked invitation from anywhere is asked about or refused, never anything else`() {
+        fuzz(locked, ITERATIONS, SyncInvitationException::class.java, "locked invitation") {
+            SyncInvitationCodec.decode(it, now = NOW)
+        }
+    }
+
+    /** Fewer of these: each one that gets past the envelope derives a key, slowly on purpose. */
+    @Test
+    fun `a locked invitation is opened or refused, never anything else`() {
+        fuzz(locked, UNLOCK_ITERATIONS, SyncInvitationException::class.java, "unlocking") {
+            SyncInvitationCodec.unlock(it, CODE, now = NOW)
+        }
+    }
+
+    /** A QR code is a printed page away from being anyone's to write (ADR-0022). */
+    @Test
+    fun `a scanned code is read or refused, never anything else`() {
+        fuzz(invitation, ITERATIONS, SyncInvitationException::class.java, "scanned code") {
+            SyncInvitationCodec.decodeQr(String(it, Charsets.UTF_8), now = NOW)
         }
     }
 

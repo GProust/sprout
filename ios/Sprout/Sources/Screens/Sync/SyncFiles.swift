@@ -44,6 +44,12 @@ enum SyncFiles {
             .appendingPathComponent(directoryName, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 
+        // The other kind of file too: an invitation carries the household's key,
+        // locked or not, and has no business outliving the share it was made for.
+        for old in try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) {
+            try? FileManager.default.removeItem(at: old)
+        }
+
         let url = directory
             .appendingPathComponent(name)
             .appendingPathExtension(fileExtension)

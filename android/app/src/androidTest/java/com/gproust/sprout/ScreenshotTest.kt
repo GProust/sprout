@@ -66,6 +66,8 @@ import com.gproust.sprout.data.local.StoolColor
 import com.gproust.sprout.data.local.TreatmentEntity
 import com.gproust.sprout.data.local.WellbeingEntity
 import com.gproust.sprout.data.sync.Pairing
+import com.gproust.sprout.data.sync.SyncInvitation
+import com.gproust.sprout.data.sync.SyncInvitationCodec
 import com.gproust.sprout.data.sync.SyncSecret
 import com.gproust.sprout.data.sync.nearby.NearbySettings
 import com.gproust.sprout.data.TourStep
@@ -93,6 +95,8 @@ import com.gproust.sprout.ui.report.ReportScreen
 import com.gproust.sprout.ui.settings.SettingsScreen
 import com.gproust.sprout.ui.sleep.SleepScreen
 import com.gproust.sprout.ui.stats.StatsScreen
+import com.gproust.sprout.ui.sync.InvitationFileCard
+import com.gproust.sprout.ui.sync.InvitationQrCard
 import com.gproust.sprout.ui.sync.SyncScreen
 import com.gproust.sprout.ui.sync.SyncViewModel
 import com.gproust.sprout.ui.tour.LocalTourTargets
@@ -856,6 +860,27 @@ class ScreenshotTest {
         app.pairingStore.setShareStash(false)
         show { SyncScreen(onBack = {}, vm = syncViewModel()) }
         save("13-sync-3-stash-off")
+        // The invitation QR code (ADR-0022), drawn without its dialog: that
+        // window refuses screenshots, this one included. A fixed text, so the
+        // capture does not change with every run — and a key that opens nothing.
+        show {
+            InvitationQrCard(
+                SyncInvitationCodec.encodeForQr(
+                    SyncInvitation(
+                        householdId = "screenshot-household",
+                        secret = SyncSecret(ByteArray(SyncSecret.SIZE_BYTES) { it.toByte() }),
+                        createdAt = 1_700_000_000_000,
+                        fromName = "Camille",
+                    ),
+                ),
+                onDismiss = {},
+            )
+        }
+        save("13-sync-4-qr")
+        // The code of an invitation file (ADR-0023), without its dialog for the
+        // same reason.
+        show { InvitationFileCard("K7QMX2WD9RTBH4YP", onSend = {}, onDismiss = {}) }
+        save("13-sync-5-file-code")
         app.pairingStore.unpair()
         app.householdDevices.clear()
 

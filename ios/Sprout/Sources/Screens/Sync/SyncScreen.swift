@@ -19,6 +19,10 @@ struct SyncScreen: View {
     @Environment(\.sprout) private var sprout
     @State private var model: SyncViewModel?
     @State private var picking = false
+    @State private var scanning = false
+    /// What the camera read, held until its sheet has gone: an alert raised while
+    /// a sheet is still closing is dropped.
+    @State private var scanned: String?
     @State private var confirmingUnpair = false
     @State private var deviceToRemove: HouseholdDevice?
 
@@ -80,7 +84,29 @@ struct SyncScreen: View {
             get: { model.share },
             set: { if $0 == nil { model.share = nil } }
         )) { file in
-            ShareSheet(url: file.url, subject: Str.t(model.shareSubjectKey))
+            ShareSheet(url: file.url, subject: Str.t("sync_share_data_subject"))
+        }
+        .sheet(item: Binding(
+            get: { model.invitationQr },
+            set: { if $0 == nil { model.invitationQr = nil } }
+        )) { InvitationQrSheet(qr: $0) }
+        .sheet(item: Binding(
+            get: { model.invitationFile },
+            set: { if $0 == nil { model.invitationFile = nil } }
+        )) { InvitationFileSheet(file: $0) }
+        .sheet(isPresented: Binding(
+            get: { model.askingCode },
+            set: { model.askingCode = $0 }
+        ), onDismiss: { model.codeSheetClosed() }) { AskCodeSheet(model: model) }
+        .sheet(isPresented: $scanning, onDismiss: {
+            guard let text = scanned else { return }
+            scanned = nil
+            model.openQr(text)
+        }) {
+            QrScannerSheet { text in
+                scanned = text
+                scanning = false
+            }
         }
         // One document type, because an invitation and a replica are told apart
         // by looking at them rather than by their name (see `SyncFiles`).
@@ -146,12 +172,35 @@ struct SyncScreen: View {
         }
 
         Section {
-            Button(Str.t("sync_invite")) { model.createInvitation(shareStash: true) }
+            byQrCode(model, shareStash: true)
+        } header: {
+            Text(Str.t("sync_together_title"))
+        }
+
+        Section {
+            Button(Str.t("sync_invite")) { Task { await model.createInvitation(shareStash: true) } }
                 .accessibilityIdentifier("sync-invite")
             Button(Str.t("sync_open_invitation")) { picking = true }
+        } header: {
+            Text(Str.t("sync_apart_title"))
         } footer: {
             Text(Str.t("sync_channel_warning"))
         }
+    }
+
+    /// The two halves of pairing in the same room (ADR-0022).
+    @ViewBuilder
+    private func byQrCode(_ model: SyncViewModel, shareStash: Bool) -> some View {
+        Button(Str.t("sync_qr_show")) {
+            Task { await model.showInvitationQr(shareStash: shareStash) }
+        }
+        .accessibilityIdentifier("sync-qr-show")
+        Button(Str.t("sync_qr_scan")) {
+            Task {
+                if await QrCamera.isAvailable() { scanning = true } else { model.noCamera() }
+            }
+        }
+        .accessibilityIdentifier("sync-qr-scan")
     }
 
     // MARK: - The household
@@ -245,8 +294,9 @@ struct SyncScreen: View {
     @ViewBuilder
     private func leaving(_ model: SyncViewModel, pairing: Pairing) -> some View {
         Section {
+            byQrCode(model, shareStash: pairing.shareStash)
             Button(Str.t("sync_invite_again")) {
-                model.createInvitation(shareStash: pairing.shareStash)
+                Task { await model.createInvitation(shareStash: pairing.shareStash) }
             }
             Button(Str.t("sync_unpair"), role: .destructive) { confirmingUnpair = true }
         }
@@ -266,6 +316,14 @@ struct SyncScreen: View {
             Button(Str.t("sync_histories_from_pairing")) {
                 Task { await model.open(url, historyChoice: .fromPairing) }
             }
+        } else if case .confirmJoin(let invitation, _) = outcome {
+            Button(Str.t("sync_confirm_accept")) {
+                // After the alert has gone: its own dismissal clears the
+                // outcome, and this one sets the next.
+                Task { model.join(invitation) }
+            }
+                .accessibilityIdentifier("sync-join")
+            Button(Str.t("action_cancel"), role: .cancel) { model.outcome = nil }
         } else {
             Button(Str.t("action_ok")) { model.outcome = nil }
         }
@@ -278,6 +336,9 @@ struct SyncScreen: View {
         case .secretRotated: return Str.t("sync_rotated_title")
         case .failed: return Str.t("sync_failed_title")
         case .askAboutHistories: return Str.t("sync_histories_title")
+        case .confirmJoin(_, .join): return Str.t("sync_confirm_join_title")
+        case .confirmJoin(_, .renew): return Str.t("sync_confirm_renew_title")
+        case .confirmJoin(_, .replace): return Str.t("sync_confirm_replace_title")
         case nil: return ""
         }
     }
@@ -296,6 +357,18 @@ struct SyncScreen: View {
             return Str.t(key)
         case .askAboutHistories:
             return Str.t("sync_histories_body")
+        case .confirmJoin(let invitation, let change):
+            let code = invitation.secret.verificationCode()
+            let from = invitation.fromName.isEmpty
+                ? Str.t("sync_confirm_code", code)
+                : Str.t("sync_confirm_code_named", invitation.fromName, code)
+            let what: String
+            switch change {
+            case .join: what = Str.t("sync_confirm_join_body")
+            case .renew: what = Str.t("sync_confirm_renew_body")
+            case .replace: what = Str.t("sync_confirm_replace_body")
+            }
+            return from + "\n\n" + what
         }
     }
 }

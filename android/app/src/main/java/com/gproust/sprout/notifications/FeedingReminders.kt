@@ -67,9 +67,25 @@ object FeedingReminders {
 
     fun notificationId(babyId: Long): Int = (NOTIFICATION_ID_BASE + babyId).toInt()
 
-    /** Cancel then re-arm reminders for every tracked baby based on its effective setting. */
-    suspend fun rescheduleAll(context: Context, repository: SproutRepository) {
+    /**
+     * Cancel then re-arm reminders for every tracked baby based on its effective setting.
+     *
+     * [includeOverdue] is for a reboot, which loses the alarm: arming one whose
+     * moment has passed delivers it at once. Anywhere else that would repeat a
+     * nudge already given, so the overdue baby's alarm is left as it stands.
+     */
+    suspend fun rescheduleAll(
+        context: Context,
+        repository: SproutRepository,
+        includeOverdue: Boolean = true,
+    ) {
+        val now = System.currentTimeMillis()
         repository.activeBabies().forEach { baby ->
+            if (!includeOverdue) {
+                val last = repository.lastFeedTime(baby.id)
+                val interval = effectiveFeedingReminder(context, baby).intervalMinutes
+                if (last != null && feedingReminderTrigger(last, interval) <= now) return@forEach
+            }
             cancel(context, baby.id)
             val eff = effectiveFeedingReminder(context, baby)
             if (eff.enabled) armFromLastFeed(context, repository, baby.id, eff.intervalMinutes)

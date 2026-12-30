@@ -22,6 +22,20 @@ import com.gproust.sprout.data.local.MedicineEntity
 const val MEDICINE_DAY_MS: Long = 24L * 60 * 60 * 1000
 
 /**
+ * How far back doses of [medicine] have to be read for its state to be right.
+ *
+ * A day covers the daily maximum, but not a wait longer than one: reading only
+ * the last 24 hours, a medicine given every 48 loses its last dose halfway
+ * through and reads as never given. The extra hour keeps the dose that sits on
+ * the boundary itself.
+ */
+fun medicineLookbackMs(medicine: MedicineEntity): Long = maxOf(
+    MEDICINE_DAY_MS,
+    medicine.minIntervalMinutes * 60_000L,
+    (medicine.comfortIntervalMinutes ?: 0) * 60_000L,
+) + 60L * 60 * 1000
+
+/**
  * The three states, in the order a wait passes through them.
  *
  * The names say what they mean rather than what colour they are drawn in: a

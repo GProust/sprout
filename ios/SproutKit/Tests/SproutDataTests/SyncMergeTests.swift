@@ -601,4 +601,23 @@ final class SyncMergeTests: XCTestCase {
         XCTAssertTrue(try alex.allRows(Allergy.self).isEmpty)
         XCTAssertTrue(try sam.allRows(Allergy.self).isEmpty)
     }
+
+    /// The erasing phone can only name the entries it had.
+    func testEntriesLoggedSinceGoWithAnErasedBaby() throws {
+        let alex = try Phone("alex")
+        try alex.seedParent()
+        try alex.addBaby()
+        let sam = try Phone("sam")
+        try sam.seedParent()
+        _ = try sam.engine.merge(try alex.replica())
+        try sam.repository.addDiaper(Diaper(time: 1_700_000_000_000))
+        XCTAssertEqual(try sam.allRows(Diaper.self).count, 1)
+
+        alex.clock.now += 5_000
+        try alex.repository.deleteBaby(id: try alex.babyId())
+        _ = try sam.engine.merge(try alex.replica())
+
+        XCTAssertTrue(try sam.allRows(Diaper.self).isEmpty)
+        XCTAssertNil(try sam.repository.ensureActiveBaby())
+    }
 }

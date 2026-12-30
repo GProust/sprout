@@ -41,7 +41,7 @@ class SyncSecret(val bytes: ByteArray) {
     companion object {
         const val SIZE_BYTES = 32
         private const val CODE_LENGTH = 6
-        private const val CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        internal const val CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
         fun random(): SyncSecret = SyncSecret(ByteArray(SIZE_BYTES).also(SecureRandom()::nextBytes))
     }
@@ -140,5 +140,6 @@ object SyncCrypto {
     }
 
     private fun gunzip(bytes: ByteArray): ByteArray =
-        GZIPInputStream(bytes.inputStream()).use { it.readBytes() }
+        GZIPInputStream(bytes.inputStream())
+            .use { SyncFiles.readCapped(it, SyncLimits.MAX_UNPACKED_BYTES) }
 }

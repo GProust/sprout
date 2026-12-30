@@ -26,8 +26,18 @@
       "expect": "expired"
     },
     {
+      "name": "dated a day ahead",
+      "now": 1757313600000,
+      "expect": "accepted"
+    },
+    {
+      "name": "dated further ahead",
+      "now": 1757313599999,
+      "expect": "expired"
+    },
+    {
       "name": "written by a newer Sprout",
-      "formatVersion": 2,
+      "formatVersion": 3,
       "now": 1757400001000,
       "expect": "tooNew"
     }
