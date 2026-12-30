@@ -3,6 +3,12 @@
 All notable changes to Sprout are documented here. This project follows
 [Semantic Versioning](https://semver.org/) for `versionName`.
 
+## [Unreleased]
+
+- 🔒 **Brought up to date underneath.** The libraries Sprout is built on, and the
+  tools that build it, are on their latest maintained releases. Nothing looks or
+  works differently, and Sprout still asks for no internet access.
+
 ## [1.15.0] — 2026-10-22
 
 - 👶👶 **Twins can feed together.** Each baby can now have a breastfeed running

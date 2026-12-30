@@ -63,10 +63,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 
@@ -90,7 +90,7 @@ jobs:
       # The string catalog is generated from Android's resources, for the same
       # reason as the vectors: one source, so the two apps cannot drift on copy.
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -144,7 +144,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Show the toolchain
         run: swift --version && xcodebuild -version
@@ -166,7 +166,7 @@ jobs:
     # assembled without Xcode is most likely to get wrong.
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The .xcodeproj is generated, not committed: project.yml is the reviewable
       # artefact. See ios/Sprout/project.yml.
@@ -235,7 +235,7 @@ jobs:
       DIFF_FUZZ: "3%"
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The branch itself, not the merge commit a pull_request checkout
           # gives: the commit below has to be pushable somewhere.
@@ -353,7 +353,7 @@ jobs:
       # bundle goes up too: on a failure its hierarchy dumps are the evidence.
       - name: Upload the screenshots
         if: always() && steps.capture.conclusion != 'cancelled'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-screenshots
           path: |
@@ -368,6 +368,10 @@ jobs:
         if: >-
           always() && steps.capture.conclusion == 'success'
           && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+        env:
+          # Through the environment, not pasted into the script: a branch's name
+          # is whatever its author typed, and this job can push.
+          PR_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           find "$OUTDIR" -type f ! -name '*.png' -delete || true
           git config user.name "github-actions[bot]"
@@ -376,7 +380,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No screenshot changes to commit."
           else
-            branch="${{ github.head_ref || github.ref_name }}"
+            branch="$PR_BRANCH"
             # [skip ci] keeps this PNG-only commit from starting another round of
             # workflows — including this one, which would otherwise capture,
             # commit and capture again. The parent commit has already been

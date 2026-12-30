@@ -100,19 +100,19 @@ jobs:
 
     steps:
       - name: Checkout PR branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # head_ref is set for pull_request; fall back to ref_name for manual runs.
           ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v6.0.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6.3.0
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Build app + test APKs
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
@@ -125,7 +125,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Run screenshot test on emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 30
           target: default
@@ -209,7 +209,7 @@ jobs:
       # The fresh capture, not the promoted set — so a run that promotes nothing
       # still lets you inspect what the emulator actually rendered.
       - name: Upload screenshots artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-screenshots-${{ inputs.device || 'phone' }}
           path: ${{ env.STAGEDIR }}/*.png
@@ -220,6 +220,10 @@ jobs:
 
       - name: Commit screenshots to the PR branch
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        env:
+          # Through the environment, not pasted into the script: a branch's name
+          # is whatever its author typed, and this job can push.
+          PR_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           find android/screenshots -type f ! -name '*.png' -delete || true
           git config user.name "github-actions[bot]"
@@ -228,7 +232,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No screenshot changes to commit."
           else
-            branch="${{ github.head_ref || github.ref_name }}"
+            branch="$PR_BRANCH"
             # [skip ci] keeps this PNG-only commit from starting another round of
             # workflows — including this one, which would otherwise capture,
             # commit and capture again. It does mean the PR head carries no CI
