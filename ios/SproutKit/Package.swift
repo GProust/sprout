@@ -26,7 +26,9 @@ let package = Package(
         .library(name: "SproutData", targets: ["SproutData"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0"),
+        // Exact, because no Package.resolved is committed: with a range, the
+        // release archive takes whatever is newest that day, untested.
+        .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.12.1"),
     ],
     targets: [
         .target(name: "SproutKit"),
