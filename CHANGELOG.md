@@ -5,8 +5,8 @@ All notable changes to Sprout are documented here. This project follows
 
 ## [Unreleased]
 
-- 🔒 **Brought up to date underneath.** The libraries Sprout is built on, and the
-  tools that build it, are on their latest maintained releases. Nothing looks or
+- 🔒 **Brought up to date underneath.** Several of the libraries Sprout is built
+  on, and the tools that build it, have moved to newer releases. Nothing looks or
   works differently, and Sprout still asks for no internet access.
 
 ## [1.15.0] — 2026-10-22
