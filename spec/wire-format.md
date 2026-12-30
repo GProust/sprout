@@ -121,6 +121,26 @@ expires and is accepted once.
 
 **Vector:** `invitation.json`
 
+### Shown as a QR code
+
+Two phones in the same room pass the same document as a QR code instead of a file
+([ADR-0022](../docs/adr/0022-pairing-by-qr-code-when-together.md)). The code
+encodes the JSON above, with three differences:
+
+- **The text is printable ASCII.** Every character outside `0x20`–`0x7e` is
+  written as a JSON `\uXXXX` escape (UTF-16 units, lowercase hex), so no reader
+  has to guess which character set the code was written in.
+- **`fromName` is at most 24 UTF-16 units**, cut without splitting a surrogate
+  pair, so that a long name cannot make the code too dense to read.
+- **It is valid for 10 min** on either side of the reader's clock, inclusive at
+  the boundary, rather than 24 h. The reader applies the window of the way the
+  document arrived.
+
+It is **not a link**, and must not become one: a link can be claimed by another
+app, or end up in a browser's history, with the household's key inside it.
+
+**Vector:** `invitation-qr.json`
+
 ---
 
 ## 5. The direct exchange

@@ -88,6 +88,17 @@ fun SyncScreen(
         if (ok) vm.syncNearby(userAsked = true)
     }
 
+    // An invitation is the household's key, by file as much as by QR code, so
+    // neither leaves before the phone has recognised its owner (ADR-0022).
+    val shareStash = state.pairing?.shareStash ?: true
+    val inviteBy = rememberOwnerCheck { by ->
+        when (by) {
+            InviteBy.QR -> vm.showInvitationQr(shareStash)
+            InviteBy.FILE -> vm.createInvitation(shareStash)
+        }
+    }
+    val scanQr = rememberQrPhoto(onPhoto = vm::openQrPhoto, onNoCamera = vm::noCamera)
+
     // No automatic window here: that one belongs to the app coming to the
     // foreground (MainActivity), so it happens wherever in the app the parents
     // are. This screen only carries the explicit ask, *Sync now*.
@@ -138,7 +149,9 @@ fun SyncScreen(
             val pairing = state.pairing
             if (pairing == null) {
                 NotPairedSection(
-                    onInvite = { vm.createInvitation(shareStash = true) },
+                    onShowQr = { inviteBy(InviteBy.QR) },
+                    onScanQr = scanQr,
+                    onInvite = { inviteBy(InviteBy.FILE) },
                     onOpenFile = { picker.launch(arrayOf("*/*")) },
                 )
             } else {
@@ -158,7 +171,9 @@ fun SyncScreen(
                     onSyncNow = { vm.syncNearby(userAsked = true) },
                     onSend = { vm.exportReplica() },
                     onReceive = { picker.launch(arrayOf("*/*")) },
-                    onInviteAgain = { vm.createInvitation(shareStash = pairing.shareStash) },
+                    onShowQr = { inviteBy(InviteBy.QR) },
+                    onScanQr = scanQr,
+                    onInviteAgain = { inviteBy(InviteBy.FILE) },
                     onShareStash = vm::setShareStash,
                     onRemoveDevice = { vm.removeDevice(it) },
                     onUnpair = vm::unpair,
@@ -166,6 +181,8 @@ fun SyncScreen(
             }
         }
     }
+
+    state.invitationQr?.let { InvitationQrDialog(it, onDismiss = vm::hideInvitationQr) }
 
     state.outcome?.let { outcome ->
         OutcomeDialog(
@@ -181,7 +198,12 @@ fun SyncScreen(
 }
 
 @Composable
-private fun NotPairedSection(onInvite: () -> Unit, onOpenFile: () -> Unit) {
+private fun NotPairedSection(
+    onShowQr: () -> Unit,
+    onScanQr: () -> Unit,
+    onInvite: () -> Unit,
+    onOpenFile: () -> Unit,
+) {
     Text(stringResource(R.string.sync_intro_title), style = MaterialTheme.typography.titleMedium)
     Text(
         stringResource(R.string.sync_intro_body),
@@ -189,7 +211,21 @@ private fun NotPairedSection(onInvite: () -> Unit, onOpenFile: () -> Unit) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(4.dp))
-    Button(onClick = onInvite, modifier = Modifier.fillMaxWidth()) {
+    Text(stringResource(R.string.sync_together_title), style = MaterialTheme.typography.titleSmall)
+    Button(onClick = onShowQr, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.sync_qr_show))
+    }
+    OutlinedButton(onClick = onScanQr, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.sync_qr_scan))
+    }
+    Text(
+        stringResource(R.string.sync_qr_scan_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.sync_apart_title), style = MaterialTheme.typography.titleSmall)
+    OutlinedButton(onClick = onInvite, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.sync_invite))
     }
     OutlinedButton(onClick = onOpenFile, modifier = Modifier.fillMaxWidth()) {
@@ -213,6 +249,8 @@ private fun PairedSection(
     onSyncNow: () -> Unit,
     onSend: () -> Unit,
     onReceive: () -> Unit,
+    onShowQr: () -> Unit,
+    onScanQr: () -> Unit,
     onInviteAgain: () -> Unit,
     onShareStash: (Boolean) -> Unit,
     onRemoveDevice: (String) -> Unit,
@@ -318,6 +356,8 @@ private fun PairedSection(
     }
 
     Spacer(Modifier.height(8.dp))
+    TextButton(onClick = onShowQr) { Text(stringResource(R.string.sync_qr_show)) }
+    TextButton(onClick = onScanQr) { Text(stringResource(R.string.sync_qr_scan)) }
     TextButton(onClick = onInviteAgain) { Text(stringResource(R.string.sync_invite_again)) }
     TextButton(onClick = { confirmUnpair = true }) { Text(stringResource(R.string.sync_unpair)) }
 

@@ -14,6 +14,7 @@ import com.gproust.sprout.data.sync.HouseholdDevices
 import com.gproust.sprout.data.sync.MergeSummary
 import com.gproust.sprout.data.sync.Pairing
 import com.gproust.sprout.data.sync.PairingStore
+import com.gproust.sprout.data.sync.QrCode
 import com.gproust.sprout.data.sync.SyncCrypto
 import com.gproust.sprout.data.sync.SyncCryptoException
 import com.gproust.sprout.data.sync.SyncEngine
@@ -54,6 +55,8 @@ data class SyncUiState(
     val nearbySupported: Boolean = true,
     /** A file to hand to the share sheet; consumed once shared. */
     val fileToShare: ShareRequest? = null,
+    /** The text of the invitation QR code on screen, while it is (ADR-0022). */
+    val invitationQr: String? = null,
     val outcome: SyncOutcome? = null,
 )
 
@@ -158,20 +161,40 @@ class SyncViewModel(
 
     fun shareHandled() = _state.update { it.copy(fileToShare = null) }
 
-    /**
-     * Starts a pairing: a fresh household and a fresh secret, written to a file
-     * for the partner to open. This phone is paired the moment it is created —
-     * it already knows the secret — so its own data is ready to travel.
-     */
+    /** An invitation as a file, for a parent who is somewhere else. */
     fun createInvitation(shareStash: Boolean) = work {
+        val invitation = invite(shareStash)
+        val uri = SyncFiles.stage(context, SyncInvitationCodec.encode(invitation), "sprout-invitation")
+        _state.update { it.copy(fileToShare = ShareRequest(uri, isInvitation = true)) }
+    }
+
+    /**
+     * The same invitation as a QR code, for a parent in the room (ADR-0022).
+     *
+     * The screen asks the phone to recognise its owner before calling either.
+     */
+    fun showInvitationQr(shareStash: Boolean) = work {
+        val text = SyncInvitationCodec.encodeForQr(invite(shareStash))
+        _state.update { it.copy(invitationQr = text) }
+    }
+
+    fun hideInvitationQr() = _state.update { it.copy(invitationQr = null) }
+
+    /**
+     * Starts a pairing: a fresh household and a fresh secret, for the partner to
+     * receive. This phone is paired the moment it is created — it already knows
+     * the secret — so its own data is ready to travel.
+     */
+    private suspend fun invite(shareStash: Boolean): SyncInvitation {
         val pairing = pairingStore.current() ?: Pairing(
             householdId = newUid(),
             secret = SyncSecret.random(),
             pairedAt = now(),
             shareStash = shareStash,
         ).also(pairingStore::save)
+        _state.update { it.copy(pairing = pairing) }
 
-        val invitation = SyncInvitation(
+        return SyncInvitation(
             householdId = pairing.householdId,
             secret = pairing.secret,
             createdAt = now(),
@@ -179,11 +202,29 @@ class SyncViewModel(
             // "an unknown device".
             fromName = repository.parentProfile.first()?.name.orEmpty(),
         )
-        val uri = SyncFiles.stage(context, SyncInvitationCodec.encode(invitation), "sprout-invitation")
-        _state.update {
-            it.copy(pairing = pairing, fileToShare = ShareRequest(uri, isInvitation = true))
+    }
+
+    /**
+     * Reads the photo the camera app took of the other phone's code, and deletes
+     * it whatever it held: it is a picture of the household's key.
+     */
+    fun openQrPhoto(taken: Boolean) = work {
+        val photo = SyncFiles.qrPhoto(context)
+        val text = try {
+            if (taken) QrCode.read(photo) else null
+        } finally {
+            photo.delete()
+        }
+        when {
+            !taken -> Unit
+            text == null -> fail(R.string.sync_qr_error_unreadable)
+            else -> acceptInvitation(R.string.sync_qr_error_unreadable) {
+                SyncInvitationCodec.decodeQr(text, now())
+            }
         }
     }
+
+    fun noCamera() = fail(R.string.sync_qr_error_no_camera)
 
     /** This phone's replica, ready to send. */
     fun exportReplica() = work {
@@ -209,7 +250,11 @@ class SyncViewModel(
         val bytes = runCatching { SyncFiles.read(context, uri) }.getOrElse {
             return@work fail(R.string.sync_error_unreadable)
         }
-        if (looksLikeReplica(bytes)) acceptReplica(uri, bytes, historyChoice) else acceptInvitation(bytes)
+        if (looksLikeReplica(bytes)) {
+            acceptReplica(uri, bytes, historyChoice)
+        } else {
+            acceptInvitation(R.string.sync_error_unreadable) { SyncInvitationCodec.decode(bytes, now()) }
+        }
     }
 
     fun setShareStash(share: Boolean) {
@@ -313,15 +358,16 @@ class SyncViewModel(
 
     // --- the two kinds of file --------------------------------------------
 
-    private suspend fun acceptInvitation(bytes: ByteArray) {
+    /** Joins the household [read] hands over, whichever way the invitation arrived. */
+    private fun acceptInvitation(@StringRes unreadable: Int, read: () -> SyncInvitation) {
         val invitation = try {
-            SyncInvitationCodec.decode(bytes, now())
+            read()
         } catch (e: SyncInvitationException) {
             return fail(
                 when (e) {
                     is SyncInvitationException.Expired -> R.string.sync_error_invitation_expired
                     is SyncInvitationException.TooNew -> R.string.sync_error_too_new
-                    is SyncInvitationException.Unreadable -> R.string.sync_error_unreadable
+                    is SyncInvitationException.Unreadable -> unreadable
                 },
             )
         }

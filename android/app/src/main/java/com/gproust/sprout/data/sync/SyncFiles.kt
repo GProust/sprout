@@ -52,6 +52,17 @@ object SyncFiles {
         return FileProvider.getUriForFile(context, authority(context), file)
     }
 
+    /**
+     * Where the camera app writes the one photo of an invitation QR code
+     * (ADR-0022). The same staging directory, so the FileProvider reaches
+     * nothing new, and a fixed name, so there is never more than one.
+     */
+    fun qrPhoto(context: Context): File =
+        File(File(context.cacheDir, SHARE_DIR).apply { mkdirs() }, "qr-photo.jpg")
+
+    fun qrPhotoUri(context: Context): Uri =
+        FileProvider.getUriForFile(context, authority(context), qrPhoto(context))
+
     /** The share sheet, with read access granted to whichever app the user picks. */
     fun shareIntent(uri: Uri, subject: String): Intent = Intent.createChooser(
         Intent(Intent.ACTION_SEND).apply {

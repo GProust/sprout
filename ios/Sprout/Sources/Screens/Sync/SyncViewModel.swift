@@ -88,6 +88,8 @@ final class SyncViewModel {
     /// The subject line that goes with it — different for the two kinds of file.
     private(set) var shareSubjectKey = "sync_share_data_subject"
     var outcome: SyncOutcome?
+    /// The invitation QR code on screen, while it is (ADR-0022).
+    var invitationQr: InvitationQr?
 
     init(
         repository: SproutRepository,
@@ -109,17 +111,47 @@ final class SyncViewModel {
 
     // MARK: - Making files
 
-    /// Starts a pairing: a fresh household and a fresh secret, written to a file
-    /// for the partner to open. This phone is paired the moment it is created —
-    /// it already knows the secret — so its own data is ready to travel.
+    /// An invitation as a file, for a parent who is somewhere else.
     ///
-    /// On the main actor throughout, and deliberately: this writes one 32-byte
-    /// key and a name. `exportReplica` is the one that reads a year of rows, and
-    /// it says so.
-    func createInvitation(shareStash: Bool) {
+    /// On the main actor once the phone's owner is recognised, and deliberately:
+    /// this writes one 32-byte key and a name. `exportReplica` is the one that
+    /// reads a year of rows, and it says so.
+    func createInvitation(shareStash: Bool) async {
+        guard await OwnerCheck.confirm() else { return }
         beginWork()
         defer { busy = false }
 
+        do {
+            let url = try SyncFiles.stage(
+                try SyncInvitationCodec.encode(invite(shareStash: shareStash)),
+                named: "sprout-invitation"
+            )
+            shareSubjectKey = "sync_share_invitation_subject"
+            share = SharedFile(url: url)
+        } catch {
+            fail("sync_error_unreadable")
+        }
+    }
+
+    /// The same invitation as a QR code, for a parent in the room (ADR-0022).
+    func showInvitationQr(shareStash: Bool) async {
+        guard await OwnerCheck.confirm() else { return }
+        beginWork()
+        defer { busy = false }
+
+        do {
+            invitationQr = InvitationQr(
+                text: try SyncInvitationCodec.encodeForQr(invite(shareStash: shareStash))
+            )
+        } catch {
+            fail("sync_qr_error_unreadable")
+        }
+    }
+
+    /// Starts a pairing: a fresh household and a fresh secret, for the partner to
+    /// receive. This phone is paired the moment it is created — it already knows
+    /// the secret — so its own data is ready to travel.
+    private func invite(shareStash: Bool) -> SyncInvitation {
         let pairing: Pairing
         if let existing = pairingStore.current() {
             pairing = existing
@@ -132,8 +164,9 @@ final class SyncViewModel {
             )
             pairingStore.save(pairing)
         }
+        self.pairing = pairing
 
-        let invitation = SyncInvitation(
+        return SyncInvitation(
             householdId: pairing.householdId,
             secret: pairing.secret,
             createdAt: Clock.millis,
@@ -141,17 +174,6 @@ final class SyncViewModel {
             // "an unknown device".
             fromName: (try? repository.parentProfileOnce()?.name) ?? ""
         )
-        do {
-            let url = try SyncFiles.stage(
-                try SyncInvitationCodec.encode(invitation),
-                named: "sprout-invitation"
-            )
-            self.pairing = pairing
-            shareSubjectKey = "sync_share_invitation_subject"
-            share = SharedFile(url: url)
-        } catch {
-            fail("sync_error_unreadable")
-        }
     }
 
     /// This phone's replica, ready to send.
@@ -209,20 +231,37 @@ final class SyncViewModel {
         if Self.looksLikeReplica(bytes) {
             await acceptReplica(url, bytes, historyChoice)
         } else {
-            acceptInvitation(bytes)
+            acceptInvitation(unreadable: "sync_error_unreadable") {
+                try SyncInvitationCodec.decode(bytes, now: Clock.millis)
+            }
         }
     }
 
-    private func acceptInvitation(_ bytes: Data) {
+    /// Takes in what the camera read off the other phone's screen (ADR-0022).
+    func openQr(_ text: String) {
+        beginWork()
+        defer { busy = false }
+        acceptInvitation(unreadable: "sync_qr_error_unreadable") {
+            try SyncInvitationCodec.decodeQr(text, now: Clock.millis)
+        }
+    }
+
+    func noCamera() {
+        fail("sync_qr_error_no_camera")
+    }
+
+    /// Joins the household `read` hands over, whichever way the invitation
+    /// arrived.
+    private func acceptInvitation(unreadable: String, _ read: () throws -> SyncInvitation) {
         let invitation: SyncInvitation
         do {
-            invitation = try SyncInvitationCodec.decode(bytes, now: Clock.millis)
+            invitation = try read()
         } catch SyncInvitationError.expired {
             return fail("sync_error_invitation_expired")
         } catch SyncInvitationError.tooNew {
             return fail("sync_error_too_new")
         } catch {
-            return fail("sync_error_unreadable")
+            return fail(unreadable)
         }
 
         if let change = pairingChange(from: pairingStore.current(), accepting: invitation) {

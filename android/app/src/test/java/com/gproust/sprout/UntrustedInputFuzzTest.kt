@@ -107,6 +107,14 @@ class UntrustedInputFuzzTest {
         }
     }
 
+    /** A QR code is a printed page away from being anyone's to write (ADR-0022). */
+    @Test
+    fun `a scanned code is read or refused, never anything else`() {
+        fuzz(invitation, ITERATIONS, SyncInvitationException::class.java, "scanned code") {
+            SyncInvitationCodec.decodeQr(String(it, Charsets.UTF_8), now = NOW)
+        }
+    }
+
     @Test
     fun `a replica from anywhere is opened or refused, never anything else`() {
         fuzz(replica, ITERATIONS, SyncCryptoException::class.java, "replica") {

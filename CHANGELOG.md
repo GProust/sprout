@@ -21,6 +21,15 @@ All notable changes to Sprout are documented here. This project follows
   from your household's other phone now moves the reminder on this one, reminders
   come back after you restore a baby, and one that's out of date no longer goes
   off for a baby you've archived.
+- 📷 **Join a household by scanning a QR code.** When you're together, one phone
+  shows a code and the other scans it from Sprout's sharing page. The key to your
+  baby's record goes straight from one screen to the other phone, not through a
+  messaging app. On Android your camera app takes the one photo, so Sprout still
+  asks for no camera permission, and the photo is deleted once read. Sending an
+  invitation file still works when you're apart.
+- 🔐 **Your phone checks it's you before inviting anyone.** Showing the code or
+  sending an invitation file now asks for your fingerprint, your face or your
+  phone's own code.
 - 🤝 **Joining a household asks first.** Opening an invitation used to be enough to
   change who this phone shares with. Now you see who it's from and the code to
   compare, and nothing happens until you accept.

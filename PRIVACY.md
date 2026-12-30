@@ -193,6 +193,17 @@ after them — usually two parents, sometimes a grandparent as well. It works
   it is from and a code to compare with their phone, and nothing changes until
   you accept. An invitation carries the key to your household's record, so send
   it only to the person it is for, through an app you trust.
+- **Together, you can join by scanning a QR code** instead of sending a file. The
+  code holds that same key, so it goes from one phone's screen to the other
+  phone's camera and through no other app's servers. It works for ten minutes,
+  and only from inside Sprout.
+  On Android, Sprout asks your phone's own camera app for one photo, reads the
+  code in it and deletes it. On iPhone, Sprout reads the code live through the
+  camera, and no picture is taken.
+- **Your phone checks that it is you** — fingerprint, face or the phone's own
+  code — before it shows that code or makes an invitation file. Your phone does
+  the check and only tells Sprout whether it passed: Sprout never sees your
+  fingerprint, your face or your code.
 - What travels is **encrypted** with a key that exists only on the phones you
   have paired. Nobody else can read it, including us and including whichever
   app carried the file.
@@ -249,7 +260,10 @@ scan is used solely to spot a phone from your own household, lasts a few seconds
 when you open the app, and never runs in the background.
 
 Sprout also asks to show notifications, if you turn on reminders or a breastfeed
-on the lock screen. On iPhone that is the only permission it asks for.
+on the lock screen. On iPhone, Sprout also asks for the **camera** the
+first time you scan an invitation QR code, and for **Face ID** the first time you
+make an invitation. It asks for nothing else. On Android, Sprout has no camera
+permission.
 
 ## Changes to this policy
 
@@ -266,8 +280,11 @@ one you can check.
 
 - **This policy now says that it covers the iPhone app too**, and what differs
   there: iCloud and computer backups, where the household's key is kept, and
-  that the iPhone app asks for notifications and nothing else. It no longer
+  which permissions the iPhone app asks for. It no longer
   declares a use of Bluetooth, which it never made.
+- Added **joining by QR code** and the check that it is you before an invitation
+  is made. The iPhone app now asks for the camera, to read that code, and for
+  Face ID. The Android app asks for no new permission. Neither keeps a picture.
 - **Joining a household now asks first**, and the section on sharing says so.
   Before, opening an invitation was enough to change the household this phone
   shares with. If you chose to share only from the pairing onwards, that answer

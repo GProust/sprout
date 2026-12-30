@@ -56,6 +56,10 @@ INFO_PLIST_KEYS = {
     # The export-compliance answer (only the OS's own ciphers). Not a door;
     # pinned so that changing it is as visible as adding one.
     "ITSAppUsesNonExemptEncryption",
+    # Reading an invitation QR code, asked for on the first scan and never before;
+    # and Face ID before one is shown (ADR-0022). Android needs neither.
+    "NSCameraUsageDescription",
+    "NSFaceIDUsageDescription",
     # A running breastfeed on the lock screen (BDR-24, ADR-0020). Updated by the
     # app alone: no push, and `aps-environment` stays refused below.
     "NSSupportsLiveActivities",
@@ -111,7 +115,6 @@ FORBIDDEN_INFO_KEYS = {
     "NSLocationAlwaysAndWhenInUseUsageDescription": "location is never needed (ADR-0010)",
     "NSContactsUsageDescription": "the household is phones, not contacts (ADR-0009)",
     "NSPhotoLibraryUsageDescription": "Sprout stores no photographs",
-    "NSCameraUsageDescription": "pairing is a file, never a QR code (ADR-0008)",
     "NSMicrophoneUsageDescription": "Sprout records no audio",
     "NSHealthShareUsageDescription": "the record is Sprout's own, not HealthKit's",
     "NSHealthUpdateUsageDescription": "the record is Sprout's own, not HealthKit's",

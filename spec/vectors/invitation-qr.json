@@ -1,0 +1,57 @@
+{
+  "note": "What an invitation QR code encodes: the invitation document as one line of printable ASCII.",
+  "validForMs": 600000,
+  "maxNameUnits": 24,
+  "text": "{\"formatVersion\":1,\"householdId\":\"household-vector\",\"secret\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"createdAt\":1757400000000,\"fromName\":\"Zo\\u00e9 \\ud83c\\udf31\"}",
+  "fields": {
+    "formatVersion": 1,
+    "householdId": "household-vector",
+    "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "createdAt": 1757400000000,
+    "fromName": "Zoé 🌱"
+  },
+  "names": [
+    {
+      "name": "short",
+      "fromName": "Alex",
+      "expect": "Alex"
+    },
+    {
+      "name": "cut at the limit",
+      "fromName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expect": "aaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "never cut through a surrogate pair",
+      "fromName": "aaaaaaaaaaaaaaaaaaaaaaa🌱",
+      "expect": "aaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "cases": [
+    {
+      "name": "fresh",
+      "now": 1757400001000,
+      "expect": "accepted"
+    },
+    {
+      "name": "just inside the window",
+      "now": 1757400600000,
+      "expect": "accepted"
+    },
+    {
+      "name": "just outside it",
+      "now": 1757400600001,
+      "expect": "expired"
+    },
+    {
+      "name": "ahead by the window",
+      "now": 1757399400000,
+      "expect": "accepted"
+    },
+    {
+      "name": "dated further ahead",
+      "now": 1757399399999,
+      "expect": "expired"
+    }
+  ]
+}

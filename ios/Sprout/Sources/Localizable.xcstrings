@@ -17260,43 +17260,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf „Ein Handy einladen“ und schick die Einladung über eine App, der du vertraust; tippe auf dem anderen Handy auf „Erhaltene Einladung öffnen“, prüfe den Namen und tippe auf „Annehmen“. Beide Handys zeigen dann denselben sechsstelligen Haushaltscode: Lest ihn euch einmal gegenseitig vor.\n\nDanach bringen „Meine Einträge senden“ und „Erhaltene Datei öffnen“ die Handys von überall auf den neuesten Stand. Wo dieses Handy es anbietet, kann Sprout auch selbst per Bluetooth abgleichen, wenn ihr zusammen seid und Sprout geöffnet ist."
+            "value": "Seid ihr zusammen, tippe auf einem Handy auf „QR-Code der Einladung zeigen“ und auf dem anderen auf „QR-Code einer Einladung scannen“. Dein Handy fragt nach deinem Fingerabdruck, deinem Gesicht oder seinem eigenen Code, bevor es die Einladung zeigt. Seid ihr nicht am selben Ort, tippe auf „Einladung als Datei senden“ und schick sie über eine App, der du vertraust; tippe auf dem anderen Handy auf „Erhaltene Einladung öffnen“. Prüfe in beiden Fällen, von wem die Einladung kommt, und tippe auf „Annehmen“. Beide Handys zeigen dann denselben sechsstelligen Haushaltscode: Lest ihn euch einmal gegenseitig vor.\n\nDanach bringen „Meine Einträge senden“ und „Erhaltene Datei öffnen“ die Handys von überall auf den neuesten Stand. Wo dieses Handy es anbietet, kann Sprout auch selbst per Bluetooth abgleichen, wenn ihr zusammen seid und Sprout geöffnet ist."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap “Invite a phone” and send the invitation through an app you trust; on the other phone, tap “Open an invitation I was sent”, check who it names and tap “Accept”. Both phones then show the same six-character household code: read it to each other once.\n\nAfter that, “Send my entries” and “Open a file I was sent” bring phones up to date from anywhere. Where this phone offers it, Sprout can also exchange on its own over Bluetooth when you're together with Sprout open."
+            "value": "Together, tap “Show the invitation QR code” on one phone and “Scan an invitation QR code” on the other. Your phone asks for your fingerprint, your face or its own code before it shows the invitation. Apart, tap “Send an invitation file” and send it through an app you trust; on the other phone, tap “Open an invitation I was sent”. Either way, check who the invitation names and tap “Accept”. Both phones then show the same six-character household code: read it to each other once.\n\nAfter that, “Send my entries” and “Open a file I was sent” bring phones up to date from anywhere. Where this phone offers it, Sprout can also exchange on its own over Bluetooth when you're together with Sprout open."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca «Invitar a un teléfono» y envía la invitación por una aplicación de confianza; en el otro teléfono, toca «Abrir una invitación recibida», comprueba el nombre que aparece y toca «Aceptar». Los dos teléfonos muestran entonces el mismo código de hogar de seis caracteres: comparadlo una vez en voz alta.\n\nDespués, «Enviar mis entradas» y «Abrir un archivo recibido» ponen los teléfonos al día desde cualquier sitio. Si este teléfono lo ofrece, Sprout también puede sincronizar por su cuenta por Bluetooth cuando estáis juntos con Sprout abierto."
+            "value": "Si estáis juntos, toca «Mostrar el código QR de invitación» en un teléfono y «Escanear un código QR de invitación» en el otro. Tu teléfono pide tu huella, tu cara o su propio código antes de mostrar la invitación. Si estáis lejos, toca «Enviar un archivo de invitación» y envíalo por una aplicación de confianza; en el otro teléfono, toca «Abrir una invitación recibida». En ambos casos, comprueba de quién es la invitación y toca «Aceptar». Los dos teléfonos muestran entonces el mismo código de hogar de seis caracteres: comparadlo una vez en voz alta.\n\nDespués, «Enviar mis entradas» y «Abrir un archivo recibido» ponen los teléfonos al día desde cualquier sitio. Si este teléfono lo ofrece, Sprout también puede sincronizar por su cuenta por Bluetooth cuando estáis juntos con Sprout abierto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez « Inviter un téléphone » et envoyez l'invitation par une appli de confiance ; sur l'autre téléphone, touchez « Ouvrir une invitation reçue », vérifiez le nom affiché et touchez « Accepter ». Les deux téléphones affichent alors le même code de foyer à six caractères : comparez-le une fois à voix haute.\n\nEnsuite, « Envoyer mes saisies » et « Ouvrir un fichier reçu » mettent les téléphones à jour, d'où que vous soyez. Quand ce téléphone le propose, Sprout peut aussi échanger tout seul en Bluetooth quand vous êtes ensemble avec Sprout ouvert."
+            "value": "Ensemble, touchez « Afficher le QR code d'invitation » sur un téléphone et « Scanner un QR code d'invitation » sur l'autre. Votre téléphone demande votre empreinte, votre visage ou son propre code avant de montrer l'invitation. À distance, touchez « Envoyer un fichier d'invitation » et envoyez-le par une appli de confiance ; sur l'autre téléphone, touchez « Ouvrir une invitation reçue ». Dans les deux cas, vérifiez le nom affiché et touchez « Accepter ». Les deux téléphones affichent alors le même code de foyer à six caractères : comparez-le une fois à voix haute.\n\nEnsuite, « Envoyer mes saisies » et « Ouvrir un fichier reçu » mettent les téléphones à jour, d'où que vous soyez. Quand ce téléphone le propose, Sprout peut aussi échanger tout seul en Bluetooth quand vous êtes ensemble avec Sprout ouvert."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tocca «Invita un telefono» e invia l'invito con un'app di cui ti fidi; sull'altro telefono, tocca «Apri un invito ricevuto», controlla il nome indicato e tocca «Accetta». I due telefoni mostrano allora lo stesso codice di famiglia di sei caratteri: confrontatelo una volta a voce.\n\nPoi «Invia le mie voci» e «Apri un file ricevuto» aggiornano i telefoni da qualunque posto. Se questo telefono lo offre, Sprout può anche scambiare da solo via Bluetooth quando siete insieme con Sprout aperto."
+            "value": "Se siete insieme, tocca «Mostra il codice QR dell'invito» su un telefono e «Scansiona il codice QR di un invito» sull'altro. Il tuo telefono chiede l'impronta, il volto o il suo codice prima di mostrare l'invito. Se siete lontani, tocca «Invia un file di invito» e invialo con un'app di cui ti fidi; sull'altro telefono, tocca «Apri un invito ricevuto». In entrambi i casi, controlla di chi è l'invito e tocca «Accetta». I due telefoni mostrano allora lo stesso codice di famiglia di sei caratteri: confrontatelo una volta a voce.\n\nPoi «Invia le mie voci» e «Apri un file ricevuto» aggiornano i telefoni da qualunque posto. Se questo telefono lo offre, Sprout può anche scambiare da solo via Bluetooth quando siete insieme con Sprout aperto."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dotknij „Zaproś telefon” i wyślij zaproszenie przez aplikację, której ufasz; na drugim telefonie dotknij „Otwórz otrzymane zaproszenie”, sprawdź podaną nazwę i dotknij „Przyjmij”. Oba telefony pokażą wtedy ten sam sześcioznakowy kod domu: przeczytajcie go sobie raz na głos.\n\nPotem „Wyślij moje wpisy” i „Otwórz otrzymany plik” aktualizują telefony z dowolnego miejsca. Jeśli ten telefon to oferuje, Sprout może też sam wymieniać dane przez Bluetooth, gdy jesteście razem i Sprout jest otwarty."
+            "value": "Gdy jesteście razem, dotknij „Pokaż kod QR zaproszenia” na jednym telefonie i „Zeskanuj kod QR zaproszenia” na drugim. Twój telefon poprosi o odcisk palca, twarz albo własny kod, zanim pokaże zaproszenie. Gdy jesteście daleko od siebie, dotknij „Wyślij plik z zaproszeniem” i wyślij go przez aplikację, której ufasz; na drugim telefonie dotknij „Otwórz otrzymane zaproszenie”. W obu przypadkach sprawdź, od kogo jest zaproszenie, i dotknij „Przyjmij”. Oba telefony pokażą wtedy ten sam sześcioznakowy kod domu: przeczytajcie go sobie raz na głos.\n\nPotem „Wyślij moje wpisy” i „Otwórz otrzymany plik” aktualizują telefony z dowolnego miejsca. Jeśli ten telefon to oferuje, Sprout może też sam wymieniać dane przez Bluetooth, gdy jesteście razem i Sprout jest otwarty."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque em «Convidar um telemóvel» e envie o convite por uma aplicação de confiança; no outro telemóvel, toque em «Abrir um convite recebido», confirme o nome indicado e toque em «Aceitar». Os dois telemóveis mostram então o mesmo código do agregado com seis caracteres: confirmem-no uma vez em voz alta.\n\nDepois disso, «Enviar os meus registos» e «Abrir um ficheiro recebido» põem os telemóveis em dia a partir de qualquer lugar. Se este telemóvel o oferecer, o Sprout também pode trocar sozinho por Bluetooth quando estão juntos com o Sprout aberto."
+            "value": "Juntos, toque em «Mostrar o código QR do convite» num telemóvel e em «Ler o código QR de um convite» no outro. O seu telemóvel pede a sua impressão digital, o seu rosto ou o próprio código antes de mostrar o convite. Longe um do outro, toque em «Enviar um ficheiro de convite» e envie-o por uma aplicação de confiança; no outro telemóvel, toque em «Abrir um convite recebido». Em ambos os casos, confirme de quem é o convite e toque em «Aceitar». Os dois telemóveis mostram então o mesmo código do agregado com seis caracteres: confirmem-no uma vez em voz alta.\n\nDepois disso, «Enviar os meus registos» e «Abrir um ficheiro recebido» põem os telemóveis em dia a partir de qualquer lugar. Se este telemóvel o oferecer, o Sprout também pode trocar sozinho por Bluetooth quando estão juntos com o Sprout aberto."
           }
         }
       }
@@ -36603,6 +36603,52 @@
         }
       }
     },
+    "sync_apart_title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ihr nicht am selben Ort seid"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you're apart"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando estáis lejos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand vous êtes à distance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando siete lontani"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy jesteście daleko od siebie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando estão longe"
+          }
+        }
+      }
+    },
     "sync_by_hand_title": {
       "localizations": {
         "de": {
@@ -38034,43 +38080,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Handy einladen"
+            "value": "Einladung als Datei senden"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Invite a phone"
+            "value": "Send an invitation file"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Invitar a un teléfono"
+            "value": "Enviar un archivo de invitación"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inviter un téléphone"
+            "value": "Envoyer un fichier d'invitation"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Invita un telefono"
+            "value": "Invia un file di invito"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaproś telefon"
+            "value": "Wyślij plik z zaproszeniem"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Convidar um telemóvel"
+            "value": "Enviar um ficheiro de convite"
           }
         }
       }
@@ -39329,6 +39375,466 @@
         }
       }
     },
+    "sync_qr_body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne auf dem anderen Handy dieselbe Seite in Sprout und tippe auf „QR-Code einer Einladung scannen“. Der Code enthält den Schlüssel zu euren Aufzeichnungen: Lass ihn von niemand anderem fotografieren. Er gilt 10 Minuten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the other phone, open this same page in Sprout and tap “Scan an invitation QR code”. The code holds the key to your record, so don't let anyone else photograph it. It works for 10 minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el otro teléfono, abre esta misma página en Sprout y toca «Escanear un código QR de invitación». El código lleva la clave de vuestro registro: no dejes que nadie más lo fotografíe. Funciona durante 10 minutos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l'autre téléphone, ouvrez cette même page dans Sprout et touchez « Scanner un QR code d'invitation ». Le code contient la clé de votre suivi : ne laissez personne d'autre le photographier. Il fonctionne pendant 10 minutes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sull'altro telefono, apri questa stessa pagina in Sprout e tocca «Scansiona il codice QR di un invito». Il codice contiene la chiave del vostro diario: non lasciare che altri lo fotografino. Funziona per 10 minuti."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na drugim telefonie otwórz tę samą stronę w Sprout i dotknij „Zeskanuj kod QR zaproszenia”. Kod zawiera klucz do waszych zapisów, więc nie pozwól nikomu innemu go sfotografować. Działa przez 10 minut."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No outro telemóvel, abra esta mesma página no Sprout e toque em «Ler o código QR de um convite». O código leva a chave do vosso registo: não deixe mais ninguém fotografá-lo. Funciona durante 10 minutos."
+          }
+        }
+      }
+    },
+    "sync_qr_description": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code der Einladung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitation QR code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código QR de invitación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR code d'invitation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice QR dell'invito"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod QR zaproszenia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código QR do convite"
+          }
+        }
+      }
+    },
+    "sync_qr_done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatto"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gotowe"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluído"
+          }
+        }
+      }
+    },
+    "sync_qr_error_no_camera": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprout hat auf diesem Handy keinen Zugriff auf eine Kamera. Falls du ihn abgelehnt hast, kannst du ihn in den Einstellungen des Handys wieder erlauben. Eine Einladungsdatei zu öffnen geht auch ohne."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprout can't reach a camera on this phone. If you turned the camera off for Sprout, you can allow it again in the phone's settings. Opening an invitation file works without one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprout no tiene acceso a ninguna cámara en este teléfono. Si se lo negaste, puedes volver a permitirlo en los ajustes del teléfono. Abrir un archivo de invitación funciona sin cámara."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprout n'a accès à aucun appareil photo sur ce téléphone. Si vous le lui avez refusé, vous pouvez l'autoriser à nouveau dans les réglages du téléphone. Ouvrir un fichier d'invitation fonctionne sans."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprout non ha accesso a nessuna fotocamera su questo telefono. Se gliel'hai negato, puoi consentirlo di nuovo nelle impostazioni del telefono. Aprire un file di invito funziona anche senza."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprout nie ma dostępu do aparatu w tym telefonie. Jeśli dostęp został odrzucony, możesz go ponownie przyznać w ustawieniach telefonu. Otwarcie pliku z zaproszeniem działa bez aparatu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Sprout não tem acesso a nenhuma câmara neste telemóvel. Se o recusou, pode voltar a permiti-lo nas definições do telemóvel. Abrir um ficheiro de convite funciona sem câmara."
+          }
+        }
+      }
+    },
+    "sync_qr_error_unreadable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es konnte keine Sprout-Einladung gelesen werden. Halte das Handy ruhig, fülle das Bild mit dem Code und versuch es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Sprout invitation could be read. Hold the phone steady, fill the picture with the code and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido leer ninguna invitación de Sprout. Mantén el teléfono quieto, llena la imagen con el código e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune invitation Sprout n'a pu être lue. Tenez le téléphone bien stable, cadrez le code de près et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere nessun invito di Sprout. Tieni fermo il telefono, riempi l'immagine con il codice e riprova."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się odczytać zaproszenia Sprout. Trzymaj telefon nieruchomo, wypełnij kadr kodem i spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler nenhum convite do Sprout. Segure o telemóvel com firmeza, encha a imagem com o código e tente de novo."
+          }
+        }
+      }
+    },
+    "sync_qr_scan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code einer Einladung scannen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan an invitation QR code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear un código QR de invitación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner un QR code d'invitation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona il codice QR di un invito"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeskanuj kod QR zaproszenia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler o código QR de um convite"
+          }
+        }
+      }
+    },
+    "sync_qr_scan_aim": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richte die Kamera auf den Code auf dem anderen Handy."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the code on the other phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apunta la cámara al código del otro teléfono."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visez le code affiché sur l'autre téléphone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inquadra il codice sull'altro telefono."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skieruj aparat na kod na drugim telefonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aponte a câmara ao código no outro telemóvel."
+          }
+        }
+      }
+    },
+    "sync_qr_scan_hint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Kamera-App öffnet sich für ein einziges Foto des Codes. Sprout liest es und löscht es dann."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your camera app opens to take one photo of the code. Sprout reads it, then deletes it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se abre tu aplicación de cámara para hacer una sola foto del código. Sprout la lee y después la borra."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre appli photo s'ouvre pour prendre une seule photo du code. Sprout la lit, puis la supprime."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si apre la tua app fotocamera per scattare una sola foto del codice. Sprout la legge e poi la elimina."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otworzy się aplikacja aparatu, żeby zrobić jedno zdjęcie kodu. Sprout je odczyta, a potem usunie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sua aplicação de câmara abre-se para tirar uma única fotografia do código. O Sprout lê-a e depois apaga-a."
+          }
+        }
+      }
+    },
+    "sync_qr_show": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code der Einladung zeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the invitation QR code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar el código QR de invitación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le QR code d'invitation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra il codice QR dell'invito"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż kod QR zaproszenia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar o código QR do convite"
+          }
+        }
+      }
+    },
+    "sync_qr_title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanne das mit dem anderen Handy"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan this with the other phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea esto con el otro teléfono"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannez ce code avec l'autre téléphone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona questo con l'altro telefono"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeskanuj to drugim telefonem"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leia isto com o outro telemóvel"
+          }
+        }
+      }
+    },
     "sync_receive": {
       "localizations": {
         "de": {
@@ -39831,6 +40337,144 @@
           "stringUnit": {
             "state": "translated",
             "value": "Partilhar o leite extraído"
+          }
+        }
+      }
+    },
+    "sync_together_title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ihr zusammen seid"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you're together"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando estáis juntos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand vous êtes ensemble"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando siete insieme"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy jesteście razem"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando estão juntos"
+          }
+        }
+      }
+    },
+    "sync_unlock_reason": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Einladung enthält den Schlüssel zu den Aufzeichnungen deines Babys."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invitation holds the key to your baby's record."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La invitación lleva la clave del registro de tu bebé."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'invitation contient la clé du suivi de votre bébé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'invito contiene la chiave del diario del tuo bambino."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaproszenie zawiera klucz do zapisów twojego dziecka."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O convite leva a chave do registo do seu bebé."
+          }
+        }
+      }
+    },
+    "sync_unlock_title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätige, dass du es bist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm it's you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma que eres tú"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmez que c'est bien vous"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma la tua identità"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potwierdź, że to ty"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirme que é você"
           }
         }
       }
