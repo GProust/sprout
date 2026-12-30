@@ -22,7 +22,10 @@ fun signingValue(propKey: String, envKey: String): String? =
 
 android {
     namespace = "com.gproust.sprout"
-    compileSdk = 37
+    // The minor release matters: Compose 1.13 does not compile against 37.0.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.gproust.sprout"
