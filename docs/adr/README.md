@@ -67,7 +67,7 @@ asked of two databases.
 | [0005](0005-localization-with-android-resources.md) | Localization with Android string resources | Both | Accepted |
 | [0006](0006-ci-as-build-verifier-and-screenshots.md) | CI as the build verifier, with screenshots in PRs | Both | Accepted |
 | [0007](0007-partner-sync-by-direct-device-to-device-exchange.md) | Partner sync by direct device-to-device exchange | Both | Accepted (amended by [ADR-0008](0008-pairing-by-invitation-and-the-first-merge.md), [ADR-0009](0009-the-household-is-a-group-not-a-pair.md) and [ADR-0010](0010-automatic-exchange-over-bluetooth-when-the-app-is-open.md)) |
-| [0008](0008-pairing-by-invitation-and-the-first-merge.md) | Pairing by invitation, and what the first merge does | Both | Accepted (extended to households by [ADR-0009](0009-the-household-is-a-group-not-a-pair.md)) |
+| [0008](0008-pairing-by-invitation-and-the-first-merge.md) | Pairing by invitation, and what the first merge does | Both | Accepted (extended to households by [ADR-0009](0009-the-household-is-a-group-not-a-pair.md), amended by [ADR-0021](0021-joining-a-household-is-confirmed.md)) |
 | [0009](0009-the-household-is-a-group-not-a-pair.md) | The household is a group, not a pair | Both | Accepted |
 | [0010](0010-automatic-exchange-over-bluetooth-when-the-app-is-open.md) | Automatic exchange over Bluetooth, while the app is open | Both | Accepted (transport and advertisement amended by [ADR-0016](0016-a-transport-both-platforms-can-speak.md)) |
 | [0011](0011-what-survives-a-new-phone.md) | What survives a new phone | Both | Accepted (exclusion list amended by [ADR-0012](0012-the-widget-diagnostics-screen-comes-out.md)) |
@@ -80,6 +80,7 @@ asked of two databases.
 | [0018](0018-where-ios-keeps-what-must-not-travel.md) | Where iOS keeps what must not travel | iOS | Accepted |
 | [0019](0019-a-reminder-decided-when-it-is-scheduled.md) | A reminder decided when it is scheduled | iOS | Accepted |
 | [0020](0020-the-live-activity-is-the-one-ios-extension.md) | The Live Activity is the one iOS extension | iOS | Accepted |
+| [0021](0021-joining-a-household-is-confirmed.md) | Joining a household is confirmed, and the first answer is kept | Both | Accepted |
 
 Two of those titles read as Android's and are not, which is what the column is
 for:

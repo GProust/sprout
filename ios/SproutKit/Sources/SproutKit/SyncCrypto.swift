@@ -75,7 +75,7 @@ public enum SyncCrypto {
         }
 
         do {
-            return try Gzip.decompress(plain, limit: SyncLimits.maxFileBytes)
+            return try Gzip.decompress(plain, limit: SyncLimits.maxUnpackedBytes)
         } catch {
             throw SyncCryptoError.damaged
         }

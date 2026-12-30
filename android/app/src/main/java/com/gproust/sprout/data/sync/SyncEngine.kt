@@ -203,9 +203,13 @@ class SyncEngine(
     private suspend fun applyTombstones(tombstones: List<TombstoneEntity>): MergeSummary {
         if (tombstones.isEmpty()) return MergeSummary()
         var deleted = 0
+        val erasedBabies = mutableListOf<Long>()
         for (tombstone in tombstones) {
             val existed = when (tombstone.entity) {
-                "baby" -> db.babyDao().findByUid(tombstone.uid)?.also { db.babyDao().purgeByUid(tombstone.uid) }
+                "baby" -> db.babyDao().findByUid(tombstone.uid)?.also {
+                    db.babyDao().purgeByUid(tombstone.uid)
+                    erasedBabies += it.id
+                }
                 "feeding" -> db.feedingDao().findByUid(tombstone.uid)?.also { db.feedingDao().purgeByUid(tombstone.uid) }
                 "sleep" -> db.sleepDao().findByUid(tombstone.uid)?.also { db.sleepDao().purgeByUid(tombstone.uid) }
                 "diaper" -> db.diaperDao().findByUid(tombstone.uid)?.also { db.diaperDao().purgeByUid(tombstone.uid) }
@@ -220,8 +224,23 @@ class SyncEngine(
             }
             if (existed != null) deleted++
         }
+        // The other phone could only name the entries it had. Ones logged here
+        // since belong to the same erased baby, and would otherwise stay on this
+        // phone for good with no screen able to show them.
+        erasedBabies.forEach { purgeLogsOf(it) }
         db.tombstoneDao().insertAll(tombstones)
         return MergeSummary(deleted = deleted)
+    }
+
+    private suspend fun purgeLogsOf(babyId: Long) {
+        db.feedingDao().purgeForBaby(babyId)
+        db.sleepDao().purgeForBaby(babyId)
+        db.diaperDao().purgeForBaby(babyId)
+        db.growthDao().purgeForBaby(babyId)
+        db.treatmentDao().purgeForBaby(babyId)
+        db.medicineDao().purgeForBaby(babyId)
+        db.medicineDoseDao().purgeForBaby(babyId)
+        db.allergyDao().purgeForBaby(babyId)
     }
 
     private suspend fun <T : Syncable> mergeScoped(

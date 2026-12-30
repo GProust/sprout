@@ -53,7 +53,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gproust.sprout.R
 import com.gproust.sprout.data.ANNOUNCEMENT_IDS
-import com.gproust.sprout.data.MEDICINE_DAY_MS
 import com.gproust.sprout.data.MedicineWatch
 import com.gproust.sprout.data.SproutRepository
 import com.gproust.sprout.data.TourStep
@@ -64,6 +63,7 @@ import com.gproust.sprout.data.local.FeedingEntity
 import com.gproust.sprout.data.local.MedicineDoseEntity
 import com.gproust.sprout.data.local.MedicineEntity
 import com.gproust.sprout.data.local.SleepEntity
+import com.gproust.sprout.data.medicineLookbackMs
 import com.gproust.sprout.notifications.MedicineReminders
 import com.gproust.sprout.ui.common.ageInDays
 import com.gproust.sprout.ui.common.babyAge
@@ -84,9 +84,12 @@ import com.gproust.sprout.ui.tour.tourTarget
 import com.gproust.sprout.ui.whatsnew.WhatsNewCard
 import com.gproust.sprout.ui.whatsnew.WhatsNewSettings
 import com.gproust.sprout.ui.whatsnew.WhatsNewSheet
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -129,6 +132,7 @@ private data class MedicineRows(
     val dismissed: Map<String, Long>,
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val repository: SproutRepository,
     private val context: Context,
@@ -200,7 +204,7 @@ class HomeViewModel(
         MedicineReminders.schedule(
             context,
             medicine,
-            repository.recentDosesOf(medicine.uid, MEDICINE_DAY_MS),
+            repository.recentDosesOf(medicine),
         )
     }
 
@@ -218,6 +222,19 @@ class HomeViewModel(
     }
 
     /**
+     * The doses, over the same window as everything else unless a medicine has
+     * a wait that reaches further back than it.
+     */
+    private val medicineDoses = repository.householdMedicines
+        .map { medicines -> medicines.maxOfOrNull { medicineLookbackMs(it) } ?: 0L }
+        .distinctUntilChanged()
+        .flatMapLatest { lookback ->
+            repository.householdMedicineDoses(
+                windowStart - (lookback - HOUSEHOLD_WINDOW_MS).coerceAtLeast(0L),
+            )
+        }
+
+    /**
      * The three medicine reads, folded first.
      *
      * Five flows is what one [combine] takes, and the dashboard now wants six —
@@ -226,7 +243,7 @@ class HomeViewModel(
      */
     private val medicineRows = combine(
         repository.householdMedicines,
-        repository.householdMedicineDoses(windowStart),
+        medicineDoses,
         MedicineDismissals.dismissals(context),
     ) { medicines, doses, dismissed -> MedicineRows(medicines, doses, dismissed) }
 

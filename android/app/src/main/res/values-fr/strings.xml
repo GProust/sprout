@@ -546,6 +546,15 @@
     <string name="sync_unpair_confirm">Ce téléphone cessera d\'envoyer et d\'ouvrir les fichiers du foyer. Tout ce qui est déjà enregistré ici reste.</string>
     <string name="sync_share_invitation_subject">Invitation Sprout</string>
     <string name="sync_share_data_subject">Saisies Sprout</string>
+    <string name="sync_confirm_join_title">Rejoindre ce foyer ?</string>
+    <string name="sync_confirm_renew_title">Accepter la nouvelle clé du foyer ?</string>
+    <string name="sync_confirm_replace_title">Quitter votre foyer pour celui-ci ?</string>
+    <string name="sync_confirm_code">Cette invitation porte le code de foyer %1$s.</string>
+    <string name="sync_confirm_code_named">Cette invitation porte le nom « %1$s » et le code de foyer %2$s.</string>
+    <string name="sync_confirm_join_body">Ses téléphones liront tout ce que celui-ci partage sur les bébés, et pourront y ajouter. N\'acceptez que si une personne que vous connaissez vient de vous l\'envoyer et affiche le même code.</string>
+    <string name="sync_confirm_renew_body">C\'est le foyer où vous êtes déjà, avec une autre clé. C\'est normal après le retrait d\'un téléphone. Si personne ne vous a prévenu, demandez avant d\'accepter : un téléphone retiré pourrait aussi écrire ceci.</string>
+    <string name="sync_confirm_replace_body">Ce téléphone est déjà dans un foyer. Accepter l\'en retire : ce qui est enregistré ici reste, mais les deux ne partagent plus rien. Les téléphones du nouveau foyer liront tout ce que celui-ci partage. N\'acceptez que si vous attendiez cette invitation.</string>
+    <string name="sync_confirm_accept">Accepter</string>
     <string name="sync_paired_title">Associés</string>
     <string name="sync_paired_body">Le code de votre foyer est %1$s. Vérifiez que les autres téléphones affichent le même.</string>
     <string name="sync_paired_body_named">Vous avez rejoint le foyer de %1$s. Votre code est %2$s — vérifiez que les autres téléphones affichent le même.</string>
@@ -564,6 +573,7 @@
         <item quantity="other">%d saisies supprimées</item>
     </plurals>
     <string name="sync_failed_title">Rien n\'a été fusionné</string>
+    <string name="sync_error_unexpected">Un problème est survenu. Réessayez.</string>
     <string name="sync_error_not_paired">Rejoignez d\'abord un foyer.</string>
     <string name="sync_error_unreadable">Ce fichier n\'est ni une invitation ni un export Sprout.</string>
     <string name="sync_error_wrong_phone">Ce fichier n\'a pas été envoyé par un téléphone de votre foyer, ou il a été abîmé en route.</string>
@@ -732,7 +742,7 @@
     <string name="help_babies_how">Touchez « Ajouter un bébé » et indiquez un prénom et une date de naissance. « Rendre actif » choisit le bébé sur lequel s\'ouvrent les journaux. Vous pouvez modifier un prénom ou une date de naissance à tout moment.\n\n« Arrêter le suivi » masque un bébé du tableau de bord et garde son historique ; faites-le revenir depuis « Suivi arrêté » quand vous voulez.</string>
     <string name="help_babies_good_to_know">Supprimer un bébé est définitif : tout ce qui a été noté pour lui est effacé, sur ce téléphone et, au prochain échange, sur les autres téléphones du foyer. Votre tirage et votre bien-être vous appartiennent, ils restent donc.</string>
     <string name="help_sharing_purpose">Un seul relevé pour tous les téléphones du foyer — celui de l\'autre parent, d\'un grand-parent — sans compte et sans serveur.</string>
-    <string name="help_sharing_how">Touchez « Inviter un téléphone » et envoyez l\'invitation par une appli de confiance ; sur l\'autre téléphone, touchez « Ouvrir une invitation reçue ». Les deux téléphones affichent alors le même code de foyer à six caractères : comparez-le une fois à voix haute.\n\nEnsuite, « Envoyer mes saisies » et « Ouvrir un fichier reçu » mettent les téléphones à jour, d\'où que vous soyez. Quand ce téléphone le propose, Sprout peut aussi échanger tout seul en Bluetooth quand vous êtes ensemble avec Sprout ouvert.</string>
+    <string name="help_sharing_how">Touchez « Inviter un téléphone » et envoyez l\'invitation par une appli de confiance ; sur l\'autre téléphone, touchez « Ouvrir une invitation reçue », vérifiez le nom affiché et touchez « Accepter ». Les deux téléphones affichent alors le même code de foyer à six caractères : comparez-le une fois à voix haute.\n\nEnsuite, « Envoyer mes saisies » et « Ouvrir un fichier reçu » mettent les téléphones à jour, d\'où que vous soyez. Quand ce téléphone le propose, Sprout peut aussi échanger tout seul en Bluetooth quand vous êtes ensemble avec Sprout ouvert.</string>
     <string name="help_sharing_good_to_know">Tout ce qui concerne les bébés circule, et la réserve de lait aussi, sauf si vous désactivez « Partager le lait tiré ». Votre bien-être et vos bilans, jamais. Chaque membre du foyer voit tout ce qui est partagé et peut y ajouter.\n\nRetirer un téléphone change la clé du foyer : chaque téléphone qui reste a besoin d\'une nouvelle invitation, et le téléphone retiré garde ce qu\'il a déjà. Un téléphone restauré depuis une sauvegarde arrive avec le relevé mais hors du foyer : envoyez-lui une nouvelle invitation.</string>
     <string name="help_report_purpose">Un relevé de ce que vous avez noté pour un bébé, à remettre à un médecin : un PDF à lire ou imprimer, et un tableur des saisies.</string>
     <string name="help_report_how">Choisissez la période, dont les dates exactes s\'affichent avant que quoi que ce soit ne soit créé, et ce qu\'il faut inclure. Puis touchez « Rapport PDF » ou « Tableur », et choisissez où l\'envoyer. « Protéger par un mot de passe » met les deux fichiers dans un seul zip chiffré.</string>

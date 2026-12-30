@@ -8,7 +8,7 @@ import Foundation
 /// first thing every decoder does is decide whether they are worth parsing at
 /// all.
 ///
-/// Both ceilings are plausibility checks, not security boundaries: what decides
+/// The ceilings are plausibility checks, not security boundaries: what decides
 /// whether a replica is yours is the AES-GCM tag in ``SyncCrypto``. These only
 /// stop a file no Sprout ever wrote from being expensive to refuse.
 public enum SyncLimits {
@@ -16,6 +16,12 @@ public enum SyncLimits {
     /// The largest file Sprout will read into memory. A replica of a year's
     /// tracking is a few hundred kilobytes.
     public static let maxFileBytes = 8 * 1024 * 1024
+
+    /// The largest document a replica may unpack to. A small file can ask for
+    /// all the memory there is once decompressed. Well above the file's own
+    /// ceiling, because a log is repetitive and shrinks several times over: a
+    /// household with years of entries must never reach this.
+    public static let maxUnpackedBytes = 64 * 1024 * 1024
 
     /// How deeply a Sprout document may nest. A replica is six levels deep at
     /// its worst — the document, a list, a row, a meal's foods, one food, a value.

@@ -104,6 +104,7 @@ class BluetoothNearbyTransport(private val context: Context) : NearbyTransport {
         // scan callback — a system thread — stalls delivery of the other phones'
         // results, so it happens here instead.
         val dialling = Executors.newCachedThreadPool()
+        val sockets: MutableSet<BluetoothSocket> = Collections.synchronizedSet(mutableSetOf())
         val scanFailures: MutableList<String> = Collections.synchronizedList(mutableListOf())
         val advertiseFailures: MutableList<String> = Collections.synchronizedList(mutableListOf())
         val advertisingForms = AtomicInteger(0)
@@ -135,10 +136,10 @@ class BluetoothNearbyTransport(private val context: Context) : NearbyTransport {
         val rfcommServer = runCatching {
             adapter.listenUsingInsecureRfcommWithServiceRecord(SERVICE_NAME, HouseholdBeacon.SERVICE_UUID)
         }.getOrNull()
-        val acceptingRfcomm = accept(rfcommServer, mine, received)
+        val acceptingRfcomm = accept(rfcommServer, mine, received, sockets)
 
         val l2capServer = runCatching { adapter.listenUsingInsecureL2capChannel() }.getOrNull()
-        val acceptingL2cap = accept(l2capServer, mine, received)
+        val acceptingL2cap = accept(l2capServer, mine, received, sockets)
         // The PSM is only knowable once the socket exists, which is why the GATT
         // service that publishes it is opened here and not once at startup.
         val psm = l2capServer?.let { runCatching { it.psm }.getOrNull() }
@@ -171,9 +172,9 @@ class BluetoothNearbyTransport(private val context: Context) : NearbyTransport {
                 // thing it can be dialled over is L2CAP.
                 dialling.execute {
                     val reply = if (derived) {
-                        connectOverL2cap(device, mine)
+                        connectOverL2cap(device, mine, sockets)
                     } else {
-                        connectOverRfcomm(device, mine)
+                        connectOverRfcomm(device, mine, sockets)
                     }
                     reply?.let { received += it }
                 }
@@ -206,6 +207,10 @@ class BluetoothNearbyTransport(private val context: Context) : NearbyTransport {
             dialling.shutdown()
             runCatching { dialling.awaitTermination(DIAL_GRACE_MS, TimeUnit.MILLISECONDS) }
             dialling.shutdownNow()
+            // Past the grace, whoever is still connected has stopped talking. A
+            // read on a Bluetooth socket ignores interruption; closing it is
+            // what ends the wait, and the radio's part in it.
+            sockets.toList().forEach { runCatching { it.close() } }
         }
         // A window in which the radio never really started is a failure, not an
         // empty room, and saying so is the difference between "nobody answered"
@@ -230,14 +235,17 @@ class BluetoothNearbyTransport(private val context: Context) : NearbyTransport {
         server: BluetoothServerSocket?,
         mine: ByteArray,
         into: MutableList<ByteArray>,
+        sockets: MutableSet<BluetoothSocket>,
     ): Thread? {
         if (server == null) return null
         return Thread {
             while (!Thread.currentThread().isInterrupted) {
                 val socket = runCatching { server.accept() }.getOrNull() ?: return@Thread
+                sockets += socket
                 runCatching {
                     socket.use { into += SyncSession.exchange(it.inputStream, it.outputStream, mine) }
                 }
+                sockets -= socket
             }
         }.apply { isDaemon = true; start() }
     }
@@ -245,10 +253,15 @@ class BluetoothNearbyTransport(private val context: Context) : NearbyTransport {
     // --- dialling ------------------------------------------------------------
 
     @SuppressLint("MissingPermission") // same guard as exchange()
-    private fun connectOverRfcomm(device: BluetoothDevice, mine: ByteArray): ByteArray? {
+    private fun connectOverRfcomm(
+        device: BluetoothDevice,
+        mine: ByteArray,
+        sockets: MutableSet<BluetoothSocket>,
+    ): ByteArray? {
         var socket: BluetoothSocket? = null
         return try {
             socket = device.createInsecureRfcommSocketToServiceRecord(HouseholdBeacon.SERVICE_UUID)
+            sockets += socket
             // Discovery and connecting at once is a known way to make both slow.
             runCatching { adapter?.cancelDiscovery() }
             socket.connect()
@@ -259,6 +272,7 @@ class BluetoothNearbyTransport(private val context: Context) : NearbyTransport {
             null
         } finally {
             runCatching { socket?.close() }
+            socket?.let { sockets -= it }
         }
     }
 
@@ -269,11 +283,16 @@ class BluetoothNearbyTransport(private val context: Context) : NearbyTransport {
      * accepts. Both are inside the ten-second window with room to spare.
      */
     @SuppressLint("MissingPermission") // same guard as exchange()
-    private fun connectOverL2cap(device: BluetoothDevice, mine: ByteArray): ByteArray? {
+    private fun connectOverL2cap(
+        device: BluetoothDevice,
+        mine: ByteArray,
+        sockets: MutableSet<BluetoothSocket>,
+    ): ByteArray? {
         val psm = readPsm(device) ?: return null
         var socket: BluetoothSocket? = null
         return try {
             socket = device.createInsecureL2capChannel(psm)
+            sockets += socket
             runCatching { adapter?.cancelDiscovery() }
             socket.connect()
             SyncSession.exchange(socket.inputStream, socket.outputStream, mine)
@@ -283,6 +302,7 @@ class BluetoothNearbyTransport(private val context: Context) : NearbyTransport {
             null
         } finally {
             runCatching { socket?.close() }
+            socket?.let { sockets -= it }
         }
     }
 

@@ -502,6 +502,15 @@
     <string name="sync_unpair_confirm">Ten telefon przestanie wysyłać i otwierać pliki tego domu. Wszystko, co już tu zapisano, pozostaje.</string>
     <string name="sync_share_invitation_subject">Zaproszenie Sprout</string>
     <string name="sync_share_data_subject">Wpisy Sprout</string>
+    <string name="sync_confirm_join_title">Dołączyć do tego domu?</string>
+    <string name="sync_confirm_renew_title">Przyjąć nowy klucz domu?</string>
+    <string name="sync_confirm_replace_title">Opuścić swój dom dla tego?</string>
+    <string name="sync_confirm_code">To zaproszenie ma kod domu %1$s.</string>
+    <string name="sync_confirm_code_named">To zaproszenie ma nazwę „%1$s” i kod domu %2$s.</string>
+    <string name="sync_confirm_join_body">Jego telefony odczytają wszystko, co ten udostępnia o dzieciach, i będą mogły coś dodać. Przyjmij tylko wtedy, gdy właśnie wysłał Ci je ktoś znajomy i widzi ten sam kod.</string>
+    <string name="sync_confirm_renew_body">To dom, w którym już jesteś, z innym kluczem. To normalne po usunięciu telefonu. Jeśli nikt Cię nie uprzedził, zapytaj, zanim przyjmiesz: usunięty telefon też mógłby to napisać.</string>
+    <string name="sync_confirm_replace_body">Ten telefon należy już do domu. Po przyjęciu go opuści: to, co tu zapisano, pozostaje, ale oba przestają się wymieniać danymi. Telefony nowego domu odczytają wszystko, co ten udostępnia. Przyjmij tylko wtedy, gdy spodziewasz się tego zaproszenia.</string>
+    <string name="sync_confirm_accept">Przyjmij</string>
     <string name="sync_paired_title">Sparowano</string>
     <string name="sync_paired_body">Kod waszego domu to %1$s. Sprawdź, czy pozostałe telefony pokazują ten sam.</string>
     <string name="sync_paired_body_named">Dołączono do domu: %1$s. Wasz kod to %2$s — sprawdź, czy pozostałe telefony pokazują ten sam.</string>
@@ -526,6 +535,7 @@
         <item quantity="other">Usunięto %d wpisu</item>
     </plurals>
     <string name="sync_failed_title">Nic nie zostało scalone</string>
+    <string name="sync_error_unexpected">Coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="sync_error_not_paired">Najpierw dołącz do domu.</string>
     <string name="sync_error_unreadable">Ten plik nie jest ani zaproszeniem, ani eksportem Sprout.</string>
     <string name="sync_error_wrong_phone">Ten plik nie został wysłany z telefonu należącego do waszego domu albo uszkodził się po drodze.</string>
@@ -694,7 +704,7 @@
     <string name="help_babies_how">Dotknij „Dodaj dziecko” i podaj imię oraz datę urodzenia. „Ustaw jako aktywne” wybiera dziecko, na którym otwierają się dzienniki. Imię i datę urodzenia możesz zmienić w każdej chwili.\n\n„Przestań śledzić” ukrywa dziecko na pulpicie i zachowuje jego historię; przywrócisz je z sekcji „Nieśledzone”, kiedy zechcesz.</string>
     <string name="help_babies_good_to_know">Usunięcie dziecka jest nieodwracalne: wszystko, co dla niego zapisano, zostaje skasowane, na tym telefonie i przy następnej wymianie na pozostałych telefonach domu. Twoje odciąganie i samopoczucie należą do Ciebie, więc zostają.</string>
     <string name="help_sharing_purpose">Jeden zapis dla wszystkich telefonów w domu — drugiego rodzica, babci — bez konta i bez serwera.</string>
-    <string name="help_sharing_how">Dotknij „Zaproś telefon” i wyślij zaproszenie przez aplikację, której ufasz; na drugim telefonie dotknij „Otwórz otrzymane zaproszenie”. Oba telefony pokażą wtedy ten sam sześcioznakowy kod domu: przeczytajcie go sobie raz na głos.\n\nPotem „Wyślij moje wpisy” i „Otwórz otrzymany plik” aktualizują telefony z dowolnego miejsca. Jeśli ten telefon to oferuje, Sprout może też sam wymieniać dane przez Bluetooth, gdy jesteście razem i Sprout jest otwarty.</string>
+    <string name="help_sharing_how">Dotknij „Zaproś telefon” i wyślij zaproszenie przez aplikację, której ufasz; na drugim telefonie dotknij „Otwórz otrzymane zaproszenie”, sprawdź podaną nazwę i dotknij „Przyjmij”. Oba telefony pokażą wtedy ten sam sześcioznakowy kod domu: przeczytajcie go sobie raz na głos.\n\nPotem „Wyślij moje wpisy” i „Otwórz otrzymany plik” aktualizują telefony z dowolnego miejsca. Jeśli ten telefon to oferuje, Sprout może też sam wymieniać dane przez Bluetooth, gdy jesteście razem i Sprout jest otwarty.</string>
     <string name="help_sharing_good_to_know">Wszystko o dzieciach jest udostępniane, a zapas mleka też, chyba że wyłączysz „Udostępniaj odciągnięte mleko”. Twoje samopoczucie i codzienne wpisy nigdy. Każdy w domu widzi wszystko, co udostępnione, i może coś dodać.\n\nUsunięcie telefonu zmienia klucz domu, więc każdy pozostały telefon potrzebuje nowego zaproszenia; usunięty telefon zachowuje to, co już ma. Telefon przywrócony z kopii zapasowej ma zapis, ale nie należy już do domu: wyślij mu nowe zaproszenie.</string>
     <string name="help_report_purpose">Zapis tego, co zanotowano dla jednego dziecka, do przekazania lekarzowi: PDF do przeczytania albo wydruku i arkusz z wpisami.</string>
     <string name="help_report_how">Wybierz okres, którego dokładne daty widać, zanim cokolwiek powstanie, oraz to, co ma się znaleźć w środku. Potem dotknij „Raport PDF” albo „Arkusz” i wybierz, dokąd wysłać. „Zabezpiecz hasłem” umieszcza oba pliki w jednym zaszyfrowanym archiwum zip.</string>

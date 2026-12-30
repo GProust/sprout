@@ -15,6 +15,11 @@ enum SyncOutcome: Identifiable {
     /// Both phones tracked before pairing, so their entries cannot be matched up
     /// (ADR-0008). The parent decides, once, what the first merge should do.
     case askAboutHistories(URL)
+    /// An invitation was opened, and nothing has changed yet. Joining hands this
+    /// phone's record to whoever wrote the file, and any app can offer Sprout
+    /// one, so the parent says yes before it happens rather than reading about
+    /// it afterwards.
+    case confirmJoin(SyncInvitation, PairingChange)
     /// A key in the catalog, so the sentence is Android's.
     case failed(messageKey: String)
 
@@ -24,6 +29,7 @@ enum SyncOutcome: Identifiable {
         case .merged: return "merged"
         case .secretRotated(let code): return "rotated-\(code)"
         case .askAboutHistories(let url): return "histories-\(url.path)"
+        case .confirmJoin(let invitation, _): return "join-\(invitation.secret.verificationCode())"
         case .failed(let key): return "failed-\(key)"
         }
     }
@@ -69,6 +75,8 @@ final class SyncViewModel {
     private let pairingStore: PairingStore
     private let householdDevices: HouseholdDevices
     private let deviceStore: any DeviceLocalStore
+    /// The ordinary settings: what the reminders are rebuilt from after a merge.
+    private let settings: any DeviceLocalStore
 
     private(set) var pairing: Pairing?
     /// The other phones this one has heard from (ADR-0009).
@@ -86,13 +94,15 @@ final class SyncViewModel {
         engine: SyncEngine,
         pairingStore: PairingStore,
         householdDevices: HouseholdDevices,
-        deviceStore: any DeviceLocalStore
+        deviceStore: any DeviceLocalStore,
+        settings: any DeviceLocalStore
     ) {
         self.repository = repository
         self.engine = engine
         self.pairingStore = pairingStore
         self.householdDevices = householdDevices
         self.deviceStore = deviceStore
+        self.settings = settings
         self.pairing = pairingStore.current()
         self.devices = householdDevices.all()
     }
@@ -215,6 +225,22 @@ final class SyncViewModel {
             return fail("sync_error_unreadable")
         }
 
+        if let change = pairingChange(from: pairingStore.current(), accepting: invitation) {
+            outcome = .confirmJoin(invitation, change)
+        } else {
+            outcome = .paired(
+                partnerName: invitation.fromName,
+                code: invitation.secret.verificationCode()
+            )
+        }
+    }
+
+    /// The parent's yes to ``SyncOutcome/confirmJoin(_:_:)``; until then nothing
+    /// is saved.
+    func join(_ invitation: SyncInvitation) {
+        beginWork()
+        defer { busy = false }
+
         let existing = pairingStore.current()
         // Re-invited after a rotation, this is the same pairing with a new key —
         // moving the cut-off would quietly change what "share from the pairing
@@ -227,7 +253,10 @@ final class SyncViewModel {
             shareStash: existing?.shareStash ?? true
         )
         pairingStore.save(pairing)
+        // The phones of the household just left are not in this one.
+        if rejoined == nil { householdDevices.clear() }
         self.pairing = pairing
+        devices = householdDevices.all()
         outcome = .paired(partnerName: invitation.fromName, code: pairing.verificationCode())
     }
 
@@ -236,6 +265,12 @@ final class SyncViewModel {
             return fail("sync_error_not_paired")
         }
         let firstMergeDone = pairingStore.firstMergeDone()
+        let since: Int64? = switch historyChoice {
+        case .fromPairing: pairing.pairedAt
+        case .keepEverything: nil
+        // Not asked this time: what was answered the first time still holds.
+        case nil: pairingStore.historySince()
+        }
         let engine = self.engine
 
         let result = await Task.detached(priority: .userInitiated) { () -> ReplicaResult in
@@ -268,7 +303,6 @@ final class SyncViewModel {
                     && payload.babies.contains(where: { $0.deletedAt == nil })
                 if bothHaveHistory, historyChoice == nil { return .askAboutHistories }
 
-                let since = historyChoice == .fromPairing ? pairing.pairedAt : nil
                 let summary = try engine.merge(payload, since: since)
                 return .merged(
                     summary,
@@ -287,20 +321,16 @@ final class SyncViewModel {
             outcome = .askAboutHistories(url)
         case .merged(let summary, let deviceId, let deviceName):
             pairingStore.markFirstMergeDone()
+            pairingStore.rememberHistorySince(since)
             householdDevices.seen(deviceId: deviceId, name: deviceName, at: Clock.millis)
-            try? selectABabyIfNoneActive()
+            if summary.changed {
+                // The merge writes rows and nothing else: a baby to log against
+                // and the reminders the new entries move are done here.
+                _ = try? repository.ensureActiveBaby()
+                await ReminderScheduler.rebuild(repository: repository, settings: settings)
+            }
             devices = householdDevices.all()
             outcome = .merged(summary)
-        }
-    }
-
-    /// A phone that just adopted its partner's baby has rows but no *active*
-    /// baby — the merge writes data, it does not choose what the dashboard
-    /// shows. Without this, a freshly paired phone opens on an empty screen.
-    private func selectABabyIfNoneActive() throws {
-        guard try repository.activeBabyIdNow() == nil else { return }
-        if let first = try repository.activeBabies().first, let id = first.id {
-            try repository.setActiveBaby(id: id)
         }
     }
 

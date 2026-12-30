@@ -109,7 +109,11 @@ expires and is accepted once.
 ```
 
 - `createdAt` is epoch milliseconds. Valid for **24 h**, inclusive at the
-  boundary: `now - createdAt > 86400000` is expired.
+  boundary: `now - createdAt > 86400000` is expired. So is a date more than 24 h
+  *ahead* of the reader, `createdAt - now > 86400000`: two clocks disagree by
+  minutes, and an invitation dated next year would otherwise be valid until then.
+  Compare without subtracting from `createdAt`, which is the file's to choose
+  and can be made to overflow.
 - `formatVersion` above the reader's own is *tooNew*, and must be reported as
   such rather than as an unreadable file — the user can act on "update Sprout".
 - `fromName` is optional and may be empty.

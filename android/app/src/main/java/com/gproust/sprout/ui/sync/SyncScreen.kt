@@ -43,6 +43,7 @@ import com.gproust.sprout.R
 import com.gproust.sprout.data.sync.HouseholdDevice
 import com.gproust.sprout.data.sync.MergeSummary
 import com.gproust.sprout.data.sync.SyncFiles
+import com.gproust.sprout.data.sync.SyncInvitation
 import com.gproust.sprout.data.sync.nearby.NearbyPermissions
 import com.gproust.sprout.ui.common.SproutTopBar
 import com.gproust.sprout.ui.help.HelpButton
@@ -174,6 +175,7 @@ fun SyncScreen(
                 vm.dismissOutcome()
                 vm.open(uri, choice)
             },
+            onJoin = vm::join,
         )
     }
 }
@@ -361,8 +363,25 @@ private fun OutcomeDialog(
     outcome: SyncOutcome,
     onDismiss: () -> Unit,
     onHistoryChoice: (Uri, HistoryChoice) -> Unit,
+    onJoin: (SyncInvitation) -> Unit,
 ) {
     when (outcome) {
+        is SyncOutcome.ConfirmJoin -> AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text(outcomeTitle(outcome)) },
+            text = {
+                Text(outcomeBody(outcome), Modifier.verticalScroll(rememberScrollState()))
+            },
+            confirmButton = {
+                TextButton(onClick = { onJoin(outcome.invitation) }) {
+                    Text(stringResource(R.string.sync_confirm_accept))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+
         is SyncOutcome.AskAboutHistories -> AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.sync_histories_title)) },
@@ -396,6 +415,13 @@ private fun outcomeTitle(outcome: SyncOutcome): String = when (outcome) {
     is SyncOutcome.NobodyNearby -> stringResource(R.string.sync_nearby_nobody_title)
     is SyncOutcome.SecretRotated -> stringResource(R.string.sync_rotated_title)
     is SyncOutcome.AskAboutHistories -> ""
+    is SyncOutcome.ConfirmJoin -> stringResource(
+        when (outcome.change) {
+            PairingChange.JOIN -> R.string.sync_confirm_join_title
+            PairingChange.RENEW -> R.string.sync_confirm_renew_title
+            PairingChange.REPLACE -> R.string.sync_confirm_replace_title
+        },
+    )
 }
 
 @Composable
@@ -411,6 +437,22 @@ private fun outcomeBody(outcome: SyncOutcome): String = when (outcome) {
     is SyncOutcome.NobodyNearby -> stringResource(R.string.sync_nearby_nobody_body)
     is SyncOutcome.SecretRotated -> stringResource(R.string.sync_rotated_body, outcome.code)
     is SyncOutcome.AskAboutHistories -> ""
+    is SyncOutcome.ConfirmJoin -> {
+        val code = outcome.invitation.secret.verificationCode()
+        val from = if (outcome.invitation.fromName.isBlank()) {
+            stringResource(R.string.sync_confirm_code, code)
+        } else {
+            stringResource(R.string.sync_confirm_code_named, outcome.invitation.fromName, code)
+        }
+        val what = stringResource(
+            when (outcome.change) {
+                PairingChange.JOIN -> R.string.sync_confirm_join_body
+                PairingChange.RENEW -> R.string.sync_confirm_renew_body
+                PairingChange.REPLACE -> R.string.sync_confirm_replace_body
+            },
+        )
+        "$from\n\n$what"
+    }
 }
 
 /**

@@ -190,13 +190,17 @@ class HouseholdSummaryTest {
     }
 
     @Test
-    fun sleepStartedBeforeTodayIsNotCounted() {
+    fun sleepAcrossMidnightCountsOnlyTodaysPart() {
         val total = sleepMillisSince(
-            listOf(sleep(1, dayStart - HOUR, dayStart + HOUR)),
+            listOf(
+                sleep(1, dayStart - HOUR, dayStart + HOUR),
+                // Over before midnight: all of it was yesterday's.
+                sleep(1, dayStart - 4 * HOUR, dayStart - 2 * HOUR),
+            ),
             dayStart,
             now,
         )
-        assertEquals(0L, total)
+        assertEquals(HOUR, total)
     }
 
     @Test

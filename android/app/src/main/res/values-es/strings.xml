@@ -487,6 +487,15 @@
     <string name="sync_unpair_confirm">Este teléfono dejará de enviar y de abrir los archivos del hogar. Todo lo que ya está guardado aquí se mantiene.</string>
     <string name="sync_share_invitation_subject">Invitación de Sprout</string>
     <string name="sync_share_data_subject">Entradas de Sprout</string>
+    <string name="sync_confirm_join_title">¿Unirte a este hogar?</string>
+    <string name="sync_confirm_renew_title">¿Aceptar la nueva clave del hogar?</string>
+    <string name="sync_confirm_replace_title">¿Dejar tu hogar por este?</string>
+    <string name="sync_confirm_code">Esta invitación lleva el código de hogar %1$s.</string>
+    <string name="sync_confirm_code_named">Esta invitación lleva el nombre «%1$s» y el código de hogar %2$s.</string>
+    <string name="sync_confirm_join_body">Sus teléfonos leerán todo lo que este comparte sobre los bebés y podrán añadir. Acepta solo si alguien que conoces te la acaba de enviar y ve el mismo código.</string>
+    <string name="sync_confirm_renew_body">Es el hogar en el que ya estás, con otra clave. Es normal después de quitar un teléfono. Si nadie te ha avisado, pregunta antes de aceptar: un teléfono quitado también podría escribir esto.</string>
+    <string name="sync_confirm_replace_body">Este teléfono ya está en un hogar. Al aceptar, sale de él: lo que está guardado aquí se mantiene, pero los dos dejan de compartir. Los teléfonos del nuevo hogar leerán todo lo que este comparte. Acepta solo si la esperabas.</string>
+    <string name="sync_confirm_accept">Aceptar</string>
     <string name="sync_paired_title">Vinculados</string>
     <string name="sync_paired_body">El código de vuestro hogar es %1$s. Comprueba que los demás teléfonos muestran el mismo.</string>
     <string name="sync_paired_body_named">Te has unido al hogar de %1$s. Vuestro código es %2$s: comprueba que los demás teléfonos muestran el mismo.</string>
@@ -505,6 +514,7 @@
         <item quantity="other">%d entradas eliminadas</item>
     </plurals>
     <string name="sync_failed_title">No se combinó nada</string>
+    <string name="sync_error_unexpected">Algo ha fallado. Inténtalo de nuevo.</string>
     <string name="sync_error_not_paired">Únete antes a un hogar.</string>
     <string name="sync_error_unreadable">Este archivo no es una invitación ni una exportación de Sprout.</string>
     <string name="sync_error_wrong_phone">Este archivo no lo envió un teléfono de vuestro hogar, o se dañó por el camino.</string>
@@ -673,7 +683,7 @@
     <string name="help_babies_how">Toca «Añadir un bebé» y pon un nombre y una fecha de nacimiento. «Marcar como activo» elige el bebé con el que se abren los registros. Puedes cambiar un nombre o una fecha de nacimiento cuando quieras.\n\n«Dejar de hacer seguimiento» oculta a un bebé del panel y conserva su historial; recupéralo desde «Sin seguimiento» cuando quieras.</string>
     <string name="help_babies_good_to_know">Borrar un bebé es definitivo: todo lo anotado para él se elimina, en este teléfono y, en el siguiente intercambio, en los demás teléfonos del hogar. Tu extracción y tu bienestar son tuyos, así que se quedan.</string>
     <string name="help_sharing_purpose">Un solo registro para todos los teléfonos del hogar — el de la otra madre o el otro padre, el de una abuela — sin cuenta y sin servidor.</string>
-    <string name="help_sharing_how">Toca «Invitar a un teléfono» y envía la invitación por una aplicación de confianza; en el otro teléfono, toca «Abrir una invitación recibida». Los dos teléfonos muestran entonces el mismo código de hogar de seis caracteres: comparadlo una vez en voz alta.\n\nDespués, «Enviar mis entradas» y «Abrir un archivo recibido» ponen los teléfonos al día desde cualquier sitio. Si este teléfono lo ofrece, Sprout también puede sincronizar por su cuenta por Bluetooth cuando estáis juntos con Sprout abierto.</string>
+    <string name="help_sharing_how">Toca «Invitar a un teléfono» y envía la invitación por una aplicación de confianza; en el otro teléfono, toca «Abrir una invitación recibida», comprueba el nombre que aparece y toca «Aceptar». Los dos teléfonos muestran entonces el mismo código de hogar de seis caracteres: comparadlo una vez en voz alta.\n\nDespués, «Enviar mis entradas» y «Abrir un archivo recibido» ponen los teléfonos al día desde cualquier sitio. Si este teléfono lo ofrece, Sprout también puede sincronizar por su cuenta por Bluetooth cuando estáis juntos con Sprout abierto.</string>
     <string name="help_sharing_good_to_know">Todo lo de los bebés se comparte, y la reserva de leche también salvo que desactives «Compartir la leche extraída». Tu bienestar y tus chequeos, nunca. Todos en el hogar ven todo lo compartido y pueden añadir.\n\nQuitar un teléfono cambia la clave del hogar, así que cada teléfono que se queda necesita una invitación nueva; el teléfono quitado conserva lo que ya tiene. Un teléfono restaurado desde una copia de seguridad llega con el registro, pero fuera del hogar: envíale una invitación nueva.</string>
     <string name="help_report_purpose">Un registro de lo que has anotado para un bebé, para dárselo a un médico: un PDF para leer o imprimir y una hoja de cálculo con las entradas.</string>
     <string name="help_report_how">Elige el periodo, cuyas fechas exactas se muestran antes de crear nada, y qué incluir. Luego toca «Informe PDF» u «Hoja de cálculo» y elige adónde enviarlo. «Proteger con una contraseña» mete los dos archivos en un único zip cifrado.</string>

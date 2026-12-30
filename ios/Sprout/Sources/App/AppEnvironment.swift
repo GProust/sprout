@@ -54,7 +54,8 @@ final class AppEnvironment {
             engine: engine,
             pairingStore: pairingStore,
             householdDevices: householdDevices,
-            deviceStore: deviceStore
+            deviceStore: deviceStore,
+            settings: settingsStore
         )
     }
 
