@@ -445,7 +445,10 @@ class ScreenshotTest {
 
     private fun type(text: String) {
         rule.onNode(hasSetTextAction()).performTextInput(text)
-        rule.waitForIdle()
+        // Not only waitForIdle: focusing a field makes the window move for the
+        // keyboard, which Compose does not count as being busy, and a capture
+        // taken meanwhile is a stretched frame no phone ever shows.
+        settle()
     }
 
     /**
