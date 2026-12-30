@@ -133,6 +133,30 @@ final class RemindersTests: XCTestCase {
         )
     }
 
+    /// A repeating trigger has no first day: set for a course that starts next
+    /// week, it would ring tomorrow.
+    func testOnlyACourseUnderWayWithNoEndRepeats() {
+        let now = day(2026, 3, 1)
+        XCTAssertTrue(treatmentRepeatsDaily(treatment(start: day(2026, 3, 1)), now: now))
+        XCTAssertFalse(treatmentRepeatsDaily(treatment(start: day(2026, 3, 8)), now: now))
+        XCTAssertFalse(
+            treatmentRepeatsDaily(treatment(start: day(2026, 3, 1), end: day(2026, 3, 10)), now: now)
+        )
+        XCTAssertFalse(treatmentRepeatsDaily(treatment(start: day(2026, 3, 1), everyDays: 3), now: now))
+    }
+
+    func testADailyCourseWithAnEndIsArmedToItsLastDay() {
+        let now = day(2026, 3, 1)
+        let week = treatment(start: now, end: day(2026, 3, 7))
+        XCTAssertEqual(upcomingTreatmentTriggers(treatment: week, minuteOfDay: 9 * 60, now: now).count, 7)
+
+        let month = treatment(start: now, end: day(2026, 3, 31))
+        XCTAssertEqual(upcomingTreatmentTriggers(treatment: month, minuteOfDay: 9 * 60, now: now).count, 14)
+
+        let everyThird = treatment(start: now, everyDays: 3)
+        XCTAssertEqual(upcomingTreatmentTriggers(treatment: everyThird, minuteOfDay: 9 * 60, now: now).count, 4)
+    }
+
     func testTheFirstDoseIsOnTheStartDayWhenTheTimeHasNotPassed() {
         let course = treatment(start: day(2026, 3, 1))
         let trigger = nextTreatmentTrigger(

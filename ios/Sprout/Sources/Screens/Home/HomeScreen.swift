@@ -116,7 +116,7 @@ final class HomeViewModel {
                 }
             }
             group.addTask {
-                await observe(repository.householdMedicineDoses(since: windowStart)) { [weak self] value in
+                await observe(repository.householdMedicineDoses(windowStart: windowStart)) { [weak self] value in
                     self?.latestMedicineDoses = value
                     self?.recompute()
                 }

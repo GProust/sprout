@@ -253,6 +253,32 @@ final class SproutRepositoryTests: XCTestCase {
         XCTAssertEqual(try repository.activeBabies().map(\.name), ["Sam"])
     }
 
+    /// Restoring the only baby there is used to leave nobody selected, and every
+    /// entry after that was dropped without a word.
+    func testRestoringTheOnlyBabySelectsItAgain() throws {
+        let robin = try makeBaby("Robin")
+        try repository.archiveBaby(id: robin)
+        XCTAssertNil(try repository.activeBabyIdNow())
+
+        try repository.restoreBaby(id: robin)
+
+        XCTAssertEqual(try repository.activeBabyIdNow(), robin)
+    }
+
+    /// A merge archives the baby without touching this phone's selection.
+    func testAnEntryIsNotFiledUnderABabyNobodyTracks() throws {
+        let robin = try makeBaby("Robin")
+        let sam = try makeBaby("Sam")
+        try repository.database.write { db in
+            try db.execute(sql: "UPDATE baby SET archived = 1 WHERE id = ?", arguments: [robin])
+        }
+
+        try repository.addFeeding(Feeding(type: .BOTTLE, amountMl: 90, startTime: clock))
+
+        XCTAssertEqual(try repository.activeBabyIdNow(), sam)
+        XCTAssertEqual(try repository.feedingsForBabyOnce(sam).count, 1)
+    }
+
     func testArchivingKeepsTheHistory() throws {
         let robin = try makeBaby("Robin")
         try repository.addFeeding(Feeding(type: .BOTTLE, amountMl: 90, startTime: clock))

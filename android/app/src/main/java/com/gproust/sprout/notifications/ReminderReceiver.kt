@@ -43,8 +43,10 @@ class ReminderReceiver : BroadcastReceiver() {
                 if (!treatment.active || !treatment.remindersEnabled) return@launch
                 if (slot >= treatment.timesOfDay.size) return@launch
 
-                val babyName = app.repository.babyName(treatment.babyId)
-                notify(context, treatment, babyName)
+                // A baby no longer tracked is not reminded about. Restoring one
+                // re-arms its alarms.
+                val baby = app.repository.activeBaby(treatment.babyId) ?: return@launch
+                notify(context, treatment, baby.name)
 
                 // Set up the following occurrences (this one-shot alarm is now spent).
                 TreatmentReminders.schedule(context, treatment)

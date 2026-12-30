@@ -80,12 +80,18 @@ public final class PairingStore: @unchecked Sendable {
     /// skip ADR-0008's question — keep both histories, or share from the pairing
     /// forward — the next time it was invited into a household, and adopt
     /// silently.
+    ///
+    /// Only when the secret is known to be gone or damaged, though. A keychain
+    /// that will not answer for a moment reads as not paired *now*, and is asked
+    /// again next time, rather than costing the family its household.
     public func current() -> Pairing? {
         guard let householdId = settings.string(forKey: Keys.household), !householdId.isEmpty
         else { return nil }
-        guard let bytes = deviceOnly.data(forKey: Keys.secret),
-              let secret = try? SyncSecret(bytes: bytes)
-        else {
+        guard let bytes = deviceOnly.data(forKey: Keys.secret) else {
+            if deviceOnly.isAbsent(Keys.secret) { unpair() }
+            return nil
+        }
+        guard let secret = try? SyncSecret(bytes: bytes) else {
             unpair()
             return nil
         }
@@ -104,7 +110,14 @@ public final class PairingStore: @unchecked Sendable {
     /// that as a restored phone and *clears* the rest — so it is the one this
     /// must not be able to leave behind. A secret with no household id yet is
     /// inert, and the next save completes it.
+    ///
+    /// Another household is another history: what was answered about the last one
+    /// says nothing about this one, so ADR-0008's question is asked again.
     public func save(_ pairing: Pairing) {
+        if let before = settings.string(forKey: Keys.household), before != pairing.householdId {
+            settings.remove(Keys.firstMergeDone)
+            settings.remove(Keys.historySince)
+        }
         deviceOnly.set(pairing.secret.bytes, forKey: Keys.secret)
         settings.setInt64(pairing.pairedAt, forKey: Keys.pairedAt)
         settings.setBool(pairing.shareStash, forKey: Keys.shareStash)
@@ -146,6 +159,7 @@ public final class PairingStore: @unchecked Sendable {
         settings.remove(Keys.pairedAt)
         settings.remove(Keys.shareStash)
         settings.remove(Keys.firstMergeDone)
+        settings.remove(Keys.historySince)
         deviceOnly.remove(Keys.secret)
     }
 
@@ -159,6 +173,19 @@ public final class PairingStore: @unchecked Sendable {
         settings.setBool(true, forKey: Keys.firstMergeDone)
     }
 
+    /// The cut-off chosen with "from now on" (ADR-0008), or `nil` for "keep
+    /// everything". Every merge applies it, not only the one that asked: the
+    /// other phone sends its whole record each time, so an answer used once
+    /// would let the entries it kept out back in at the next exchange.
+    ///
+    /// Kept apart from ``Pairing/pairedAt``, which moves when the secret is
+    /// rotated; the answer does not.
+    public func historySince() -> Int64? { settings.int64(forKey: Keys.historySince) }
+
+    public func rememberHistorySince(_ since: Int64?) {
+        settings.setInt64(since, forKey: Keys.historySince)
+    }
+
     /// The same names Android's preferences use, so the two apps describe one
     /// concept with one word even though neither can read the other's store.
     enum Keys {
@@ -167,5 +194,6 @@ public final class PairingStore: @unchecked Sendable {
         static let pairedAt = "sync_paired_at"
         static let shareStash = "sync_share_stash"
         static let firstMergeDone = "sync_first_merge_done"
+        static let historySince = "sync_history_since"
     }
 }

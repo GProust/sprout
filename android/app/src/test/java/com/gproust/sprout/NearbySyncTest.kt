@@ -305,6 +305,20 @@ class NearbySyncTest {
         assertEquals("nothing was merged", 1, db.babyDao().allForSync().size)
     }
 
+    /** "From now on" was answered once, at the first merge, and has to hold after it. */
+    @Test
+    fun `a window keeps to the history choice`() = runBlocking {
+        store.markFirstMergeDone()
+        store.rememberHistorySince(clock + 1)
+
+        sync(FakeTransport(listOf(replicaFrom("Mamie", "device-mamie")))).run(userAsked = true)
+
+        assertTrue(
+            "their feed was written before the cut-off",
+            db.feedingDao().allForSync().isEmpty(),
+        )
+    }
+
     @Test
     fun `once the first merge is done, windows merge on their own`() = runBlocking {
         repository.saveParentProfile(ParentProfileEntity(name = "Alex"))

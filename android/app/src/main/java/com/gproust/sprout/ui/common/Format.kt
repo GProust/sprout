@@ -5,6 +5,7 @@ import com.gproust.sprout.R
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.text.DecimalFormat
 import java.time.temporal.ChronoUnit
@@ -45,6 +46,27 @@ fun formatDateTime(context: Context, epochMillis: Long): String {
 /** The same wall-clock time one day later (DST-aware). */
 fun nextDay(epochMillis: Long): Long =
     Instant.ofEpochMilli(epochMillis).atZone(zone()).plusDays(1).toInstant().toEpochMilli()
+
+/**
+ * The day containing [epochMillis], the way Material's date picker names one:
+ * midnight UTC. Handing it the instant itself opens the picker on the wrong day
+ * whenever the phone's date and UTC's differ — yesterday, just after midnight in
+ * Europe, which is when a newborn's parent is logging.
+ */
+fun pickerMillis(epochMillis: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
+    Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate()
+        .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+/** [epochMillis] moved to the day the picker answered with, its time of day kept. */
+fun withPickedDay(
+    epochMillis: Long,
+    pickedUtcMillis: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+): Long {
+    val time = Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalTime()
+    return Instant.ofEpochMilli(pickedUtcMillis).atZone(ZoneOffset.UTC).toLocalDate()
+        .atTime(time).atZone(zone).toInstant().toEpochMilli()
+}
 
 /** Returns the start-of-day epoch millis for the day containing [epochMillis]. */
 fun startOfDay(epochMillis: Long): Long =

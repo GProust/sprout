@@ -44,6 +44,9 @@ object SyncFiles {
      */
     fun stage(context: Context, bytes: ByteArray, fileName: String): Uri {
         val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
+        // The other kind of file too: an invitation carries the household's key
+        // in the clear, and has no business outliving the share it was made for.
+        dir.listFiles()?.forEach { it.delete() }
         val file = File(dir, "$fileName.$EXTENSION")
         file.writeBytes(bytes)
         return FileProvider.getUriForFile(context, authority(context), file)
@@ -80,15 +83,15 @@ object SyncFiles {
      * The cap itself, kept apart from the resolver so it can be tested without
      * standing up a content provider to be tested against.
      */
-    internal fun readCapped(input: InputStream): ByteArray {
+    internal fun readCapped(input: InputStream, limit: Int = SyncLimits.MAX_FILE_BYTES): ByteArray {
         val out = ByteArrayOutputStream()
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         while (true) {
             val read = input.read(buffer)
             if (read < 0) break
-            if (out.size() + read > SyncLimits.MAX_FILE_BYTES) {
+            if (out.size() + read > limit) {
                 throw IllegalArgumentException(
-                    "a Sprout file is at most ${SyncLimits.MAX_FILE_BYTES} bytes",
+                    "a Sprout file is at most $limit bytes",
                 )
             }
             out.write(buffer, 0, read)

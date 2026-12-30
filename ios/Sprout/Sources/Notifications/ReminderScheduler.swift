@@ -18,13 +18,10 @@ enum ReminderScheduler {
     /// string and makes that a fact rather than an assumption.
     private static let prefix = "sprout."
 
-    /// How many occurrences of a longer-cycle treatment to schedule ahead.
-    ///
     /// iOS keeps at most 64 pending notifications per app and silently drops the
-    /// rest. Four ahead per time of day leaves room for several babies and
-    /// several treatments inside that, and the app tops them up every time it
-    /// comes to the foreground.
-    private static let occurrencesAhead = 4
+    /// rest, without saying which. So the choice is made here: the soonest are
+    /// kept, and the app tops them up every time it comes to the foreground.
+    private static let pendingLimit = 60
 
     // MARK: - Permission
 
@@ -77,9 +74,18 @@ enum ReminderScheduler {
         )
 
         guard !plan.isEmpty, await isAuthorized() else { return }
-        for request in plan {
+        for request in soonest(plan) {
             try? await centre.add(request)
         }
+    }
+
+    /// The requests that fit, repeating ones first: each of those stands for
+    /// every day to come.
+    private static func soonest(_ plan: [UNNotificationRequest]) -> [UNNotificationRequest] {
+        func wait(_ request: UNNotificationRequest) -> TimeInterval {
+            (request.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval ?? 0
+        }
+        return Array(plan.sorted { wait($0) < wait($1) }.prefix(pendingLimit))
     }
 
     /// Everything Sprout wants to say, and when.
@@ -228,9 +234,9 @@ enum ReminderScheduler {
     /// One reminder time of one treatment.
     ///
     /// A daily course is a single repeating calendar trigger: iOS keeps firing it
-    /// and it never needs topping up. Anything on a longer cycle cannot be
-    /// expressed that way — there is no "every third day" trigger — so a bounded
-    /// run of one-shots is scheduled instead, and the next foreground extends it.
+    /// and it never needs topping up. Anything on a longer cycle, or with a first
+    /// or last day still ahead, cannot be expressed that way, so a bounded run of
+    /// one-shots is scheduled instead, and the next foreground extends it.
     private static func treatmentSlot(
         treatment: Treatment,
         treatmentId: Int64,
@@ -241,7 +247,7 @@ enum ReminderScheduler {
     ) -> [UNNotificationRequest] {
         let identifier = "\(prefix)treatment.\(treatmentId).\(slot)"
 
-        if treatment.intervalDays <= 1, treatment.endDate == nil {
+        if treatmentRepeatsDaily(treatment, now: now) {
             var parts = DateComponents()
             parts.hour = minuteOfDay / 60
             parts.minute = minuteOfDay % 60
@@ -254,20 +260,11 @@ enum ReminderScheduler {
             ]
         }
 
-        var requests: [UNNotificationRequest] = []
-        var after = now
-        for occurrence in 0..<occurrencesAhead {
-            guard let trigger = nextTreatmentTrigger(
-                treatment: treatment,
-                minuteOfDay: minuteOfDay,
-                after: after
-            ) else { break }
-            requests.append(
+        return upcomingTreatmentTriggers(treatment: treatment, minuteOfDay: minuteOfDay, now: now)
+            .enumerated()
+            .map { occurrence, trigger in
                 request(id: "\(identifier).\(occurrence)", content: content, at: trigger, now: now)
-            )
-            after = trigger
-        }
-        return requests
+            }
     }
 
     /// The "you can give it again" reminders for the as-needed medicines
@@ -295,7 +292,7 @@ enum ReminderScheduler {
 
         for medicine in try repository.medicinesForBabyOnce(babyId) {
             guard medicine.remindWhenDue, let id = medicine.id else { continue }
-            let doses = try repository.recentDoses(of: medicine.uid, withinMs: medicineDayMs)
+            let doses = try repository.recentDoses(of: medicine)
             // `nil` covers every reason there is nothing to schedule: never
             // given, already available, or the switch turned off.
             guard let trigger = nextMedicineReminder(medicine: medicine, doses: doses, now: now)

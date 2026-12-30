@@ -138,7 +138,8 @@ struct RootView: View {
         // A file handed to Sprout by another app opens the sharing screen,
         // wherever in the app the parents happen to be. The screen itself reads
         // the file; this only gets them there.
-        .onChange(of: sprout.pendingSyncFile) { _, url in
+        // `initial`, because the file may be what launched the app.
+        .onChange(of: sprout.pendingSyncFile, initial: true) { _, url in
             guard url != nil else { return }
             selection = .home
             // Settings underneath, so the back arrow lands where the screen

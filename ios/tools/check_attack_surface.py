@@ -56,7 +56,6 @@ INFO_PLIST_KEYS = {
     # The export-compliance answer (only the OS's own ciphers). Not a door;
     # pinned so that changing it is as visible as adding one.
     "ITSAppUsesNonExemptEncryption",
-    "NSBluetoothAlwaysUsageDescription",
     # A running breastfeed on the lock screen (BDR-24, ADR-0020). Updated by the
     # app alone: no push, and `aps-environment` stays refused below.
     "NSSupportsLiveActivities",

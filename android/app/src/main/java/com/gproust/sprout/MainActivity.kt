@@ -14,8 +14,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.gproust.sprout.data.sync.SyncFiles
 import com.gproust.sprout.data.sync.nearby.BluetoothNearbyTransport
+import com.gproust.sprout.data.sync.nearby.NearbyResult
 import com.gproust.sprout.data.sync.nearby.NearbySettings
 import com.gproust.sprout.data.sync.nearby.NearbySync
+import com.gproust.sprout.notifications.Reminders
 import com.gproust.sprout.ui.navigation.SproutApp
 import com.gproust.sprout.ui.settings.AppLocale
 import com.gproust.sprout.ui.theme.SproutTheme
@@ -109,7 +111,7 @@ class MainActivity : ComponentActivity() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@launch
             if (!NearbySettings.isEnabled(this@MainActivity)) return@launch
             runCatching {
-                NearbySync(
+                val result = NearbySync(
                     context = applicationContext,
                     engine = app.syncEngine,
                     pairingStore = app.pairingStore,
@@ -117,6 +119,9 @@ class MainActivity : ComponentActivity() {
                     transport = BluetoothNearbyTransport(applicationContext),
                     deviceName = { app.repository.parentProfile.first()?.name.orEmpty() },
                 ).run(userAsked = false)
+                if (result is NearbyResult.Synced && result.summary.changed) {
+                    Reminders.afterMerge(applicationContext, app.repository)
+                }
             }
         }
     }

@@ -31,6 +31,8 @@ import com.gproust.sprout.data.sync.nearby.NearbySettings
 import com.gproust.sprout.data.sync.nearby.NearbySync
 import com.gproust.sprout.data.sync.nearby.NearbyTransport
 import com.gproust.sprout.data.sync.newUid
+import com.gproust.sprout.notifications.Reminders
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,6 +59,31 @@ data class SyncUiState(
 
 data class ShareRequest(val uri: Uri, val isInvitation: Boolean)
 
+/** What accepting an invitation would do to this phone's pairing. */
+enum class PairingChange {
+    /** It is in no household yet. */
+    JOIN,
+
+    /** The same household with another key: what follows a phone being removed. */
+    RENEW,
+
+    /** Another household, instead of the one it is in. */
+    REPLACE,
+}
+
+/**
+ * Which of the three [invitation] is, or null when it would change nothing.
+ *
+ * [PairingChange.RENEW] is asked about like the others. Knowing a household's id
+ * proves nothing: a phone that was removed from it still does.
+ */
+fun pairingChange(current: Pairing?, invitation: SyncInvitation): PairingChange? = when {
+    current == null -> PairingChange.JOIN
+    current.householdId != invitation.householdId -> PairingChange.REPLACE
+    current.secret.bytes.contentEquals(invitation.secret.bytes) -> null
+    else -> PairingChange.RENEW
+}
+
 /** The end of an exchange, as something to put in front of the user. */
 sealed interface SyncOutcome {
     /** Pairing succeeded; [code] is what both parents should see. */
@@ -76,6 +103,14 @@ sealed interface SyncOutcome {
      * (ADR-0008). The parent decides, once, what the first merge should do.
      */
     data class AskAboutHistories(val uri: Uri) : SyncOutcome
+
+    /**
+     * An invitation was opened, and nothing has changed yet. Joining hands this
+     * phone's record to whoever wrote the file, and any app can offer Sprout
+     * one, so the parent says yes before it happens rather than reading about
+     * it afterwards.
+     */
+    data class ConfirmJoin(val invitation: SyncInvitation, val change: PairingChange) : SyncOutcome
 
     data class Failed(@param:StringRes val message: Int) : SyncOutcome
 
@@ -247,8 +282,14 @@ class SyncViewModel(
             now = now,
         ).run(userAsked)
         when (outcome) {
-            is NearbyResult.Synced -> _state.update {
-                it.copy(devices = householdDevices.all(), outcome = SyncOutcome.Merged(outcome.summary))
+            is NearbyResult.Synced -> {
+                followUp(outcome.summary)
+                _state.update {
+                    it.copy(
+                        devices = householdDevices.all(),
+                        outcome = SyncOutcome.Merged(outcome.summary),
+                    )
+                }
             }
             NearbyResult.NobodyNearby ->
                 if (userAsked) _state.update { it.copy(outcome = SyncOutcome.NobodyNearby) }
@@ -285,6 +326,21 @@ class SyncViewModel(
             )
         }
         val existing = pairingStore.current()
+        val change = pairingChange(existing, invitation)
+        _state.update {
+            it.copy(
+                outcome = if (change == null) {
+                    SyncOutcome.Paired(invitation.fromName, invitation.secret.verificationCode())
+                } else {
+                    SyncOutcome.ConfirmJoin(invitation, change)
+                },
+            )
+        }
+    }
+
+    /** The parent's yes to [SyncOutcome.ConfirmJoin]; until then nothing is saved. */
+    fun join(invitation: SyncInvitation) = work {
+        val existing = pairingStore.current()
         // Re-invited after a rotation, this is the same pairing with a new key —
         // moving the cut-off would quietly change what "share from the pairing
         // forward" means.
@@ -296,9 +352,12 @@ class SyncViewModel(
             shareStash = existing?.shareStash ?: true,
         )
         pairingStore.save(pairing)
+        // The phones of the household just left are not in this one.
+        if (rejoined == null) householdDevices.clear()
         _state.update {
             it.copy(
                 pairing = pairing,
+                devices = householdDevices.all(),
                 outcome = SyncOutcome.Paired(invitation.fromName, pairing.verificationCode()),
             )
         }
@@ -333,24 +392,25 @@ class SyncViewModel(
             return
         }
 
-        val since = if (historyChoice == HistoryChoice.FROM_PAIRING) pairing.pairedAt else null
+        val since = when (historyChoice) {
+            HistoryChoice.FROM_PAIRING -> pairing.pairedAt
+            HistoryChoice.KEEP_EVERYTHING -> null
+            // Not asked this time: what was answered the first time still holds.
+            null -> pairingStore.historySince()
+        }
         val summary = engine.merge(payload, since = since)
+        pairingStore.rememberHistorySince(since)
         pairingStore.markFirstMergeDone()
         householdDevices.seen(payload.deviceId, payload.deviceName, now())
-        selectABabyIfNoneActive()
+        followUp(summary)
         _state.update {
             it.copy(devices = householdDevices.all(), outcome = SyncOutcome.Merged(summary))
         }
     }
 
-    /**
-     * A phone that just adopted its partner's baby has rows but no *active*
-     * baby — the merge writes data, it does not choose what the dashboard
-     * shows. Without this, a freshly paired phone opens on an empty screen.
-     */
-    private suspend fun selectABabyIfNoneActive() {
-        if (repository.activeBabyIdNow() != null) return
-        repository.activeBabies().firstOrNull()?.let { repository.setActiveBaby(it.id) }
+    /** What the entries that just arrived move: the selected baby, the alarms, the widget. */
+    private suspend fun followUp(summary: MergeSummary) {
+        if (summary.changed) Reminders.afterMerge(context, repository)
     }
 
     /** A replica is framed; an invitation is plain JSON. */
@@ -364,8 +424,17 @@ class SyncViewModel(
     private fun work(block: suspend () -> Unit) {
         viewModelScope.launch {
             _state.update { it.copy(busy = true, outcome = null) }
-            withContext(Dispatchers.IO) { block() }
-            _state.update { it.copy(busy = false) }
+            try {
+                withContext(Dispatchers.IO) { block() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A full disk, a Keystore that refuses: said, rather than taking
+                // the app down with it.
+                fail(R.string.sync_error_unexpected)
+            } finally {
+                _state.update { it.copy(busy = false) }
+            }
         }
     }
 }

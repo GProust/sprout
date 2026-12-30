@@ -120,13 +120,18 @@ removal by rotating the secret),
 phone carry). Read the relevant one before changing behaviour — what syncs, what
 doesn't, and how conflicts resolve are decided there, not per-PR.
 
-Five things that a change can quietly undo:
+Things that a change can quietly undo:
 
 - **Deleting is two paths.** An ordinary delete flags the row (`deletedAt`);
   "permanently delete a baby" erases the rows and keeps only their uids in the
   `tombstone` table, so the deletion still travels without the data lingering.
   Both are compacted after `TOMBSTONE_RETENTION_DAYS`. Every read filters
   `deletedAt IS NULL` — a forgotten filter shows deleted entries again.
+- **An invitation changes nothing until the parent accepts it**
+  ([ADR-0021](docs/adr/0021-joining-a-household-is-confirmed.md)), a new key for
+  the same household included: the household's id proves nothing. And the answer
+  to "only from now on" (`historySince`) goes with every merge, on every route —
+  a replica always carries the whole record.
 - **`SproutRepository` is the only place that stamps `uid`/`updatedAt`.** Keep
   it that way; a DAO called directly writes an unstamped row, which then loses
   every merge.

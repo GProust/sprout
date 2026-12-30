@@ -5,6 +5,30 @@ All notable changes to Sprout are documented here. This project follows
 
 ## [Unreleased]
 
+- 👶 **Nothing you log goes missing after switching babies.** If the baby you had
+  selected was archived or deleted, on this phone or the other one, what you
+  logged next could be dropped without a word. Sprout now moves to a baby who is
+  there before saving.
+- 📅 **The date you pick is the date you get (Android).** Just after midnight, the
+  date picker could move an entry to the day before.
+- 📏 **52,5 cm is 52,5 cm (Android).** A length or head measurement typed with a
+  comma was read as ten times bigger. If a growth curve has a point far off the
+  chart, that's where it came from: delete it and enter it again.
+- 💊 **Long waits between doses are kept.** A medicine with more than 24 hours
+  between doses could read as ready to give a day after the last one. The wait on
+  screen and its reminder now count the whole of it.
+- 🔔 **Reminders follow what the other phone did.** A feed or a dose that arrives
+  from your household's other phone now moves the reminder on this one, reminders
+  come back after you restore a baby, and one that's out of date no longer goes
+  off for a baby you've archived.
+- 🤝 **Joining a household asks first.** Opening an invitation used to be enough to
+  change who this phone shares with. Now you see who it's from and the code to
+  compare, and nothing happens until you accept.
+- 🗂️ **"Only from now on" means it.** If you chose not to bring in the other
+  phone's earlier entries, they could still arrive the second time you shared.
+  Your answer is now kept.
+- 😴 **Today's sleep starts at midnight.** A night that began yesterday was counted
+  whole in today's total on the dashboard.
 - 🔒 **Brought up to date underneath.** Several of the libraries Sprout is built
   on, and the tools that build it, have moved to newer releases. Nothing looks or
   works differently, and Sprout still asks for no internet access.

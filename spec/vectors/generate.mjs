@@ -209,6 +209,10 @@ write('invitation.json', {
     { name: 'fresh', now: invitation.createdAt + 1000, expect: 'accepted' },
     { name: 'just inside the window', now: invitation.createdAt + 24 * 60 * 60 * 1000, expect: 'accepted' },
     { name: 'just outside it', now: invitation.createdAt + 24 * 60 * 60 * 1000 + 1, expect: 'expired' },
+    // A clock a day fast is a phone; one further ahead than that is a file that
+    // would stay valid for as long as its author liked.
+    { name: 'dated a day ahead', now: invitation.createdAt - 24 * 60 * 60 * 1000, expect: 'accepted' },
+    { name: 'dated further ahead', now: invitation.createdAt - 24 * 60 * 60 * 1000 - 1, expect: 'expired' },
     { name: 'written by a newer Sprout', formatVersion: 2, now: invitation.createdAt + 1000, expect: 'tooNew' },
   ],
 })

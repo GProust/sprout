@@ -10,7 +10,7 @@ import Foundation
 ///
 /// Deliberately *not* encrypted: there is no shared key yet — that is the whole
 /// point of it — so pretending otherwise would only be theatre.
-public struct SyncInvitation: Equatable {
+public struct SyncInvitation: Equatable, Sendable {
 
     /// Long enough for "I'll send it when I'm home", short enough that a stale
     /// invitation in a chat history is worthless.
@@ -30,8 +30,13 @@ public struct SyncInvitation: Equatable {
         self.fromName = fromName
     }
 
+    /// Outside its window, on either side. A date further ahead than two phones'
+    /// clocks can disagree is not a fresh invitation: it is one that would stay
+    /// valid for as long as its author liked. Compared this way round because
+    /// `createdAt` is the file's to choose, and subtracting it could overflow,
+    /// which here ends the app.
     public func isExpired(now: Int64) -> Bool {
-        now - createdAt > Self.validForMs
+        createdAt < now - Self.validForMs || createdAt > now + Self.validForMs
     }
 }
 

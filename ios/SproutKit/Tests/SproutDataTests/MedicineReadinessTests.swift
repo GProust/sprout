@@ -32,6 +32,12 @@ final class MedicineReadinessTests: XCTestCase {
         )
     }
 
+    func testTheLookbackReachesTheMedicinesOwnWait() {
+        XCTAssertEqual(medicineLookbackMs(paracetamol()), 25 * hour)
+        XCTAssertEqual(medicineLookbackMs(paracetamol(comfort: 48 * 60)), 49 * hour)
+        XCTAssertEqual(medicineLookbackMs(Medicine(name: "Weekly", minIntervalMinutes: 72 * 60)), 73 * hour)
+    }
+
     private func dose(
         _ at: Int64,
         of: String = "medicine-uid",

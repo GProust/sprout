@@ -118,9 +118,9 @@ public func summariseHousehold(
 /// Matches what the daily statistics do, so the dashboard and the Trends screen
 /// can never disagree about the same day.
 public func sleepMillis(in sleeps: [Sleep], since dayStart: Int64, now: Int64) -> Int64 {
-    sleeps
-        .filter { $0.startTime >= dayStart }
-        .reduce(0) { total, sleep in total + max(0, (sleep.endTime ?? now) - sleep.startTime) }
+    sleeps.reduce(0) { total, sleep in
+        total + max(0, (sleep.endTime ?? now) - max(sleep.startTime, dayStart))
+    }
 }
 
 /// Which breast to offer next: the other one from where the last breastfeed

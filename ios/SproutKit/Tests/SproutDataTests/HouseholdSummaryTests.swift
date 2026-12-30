@@ -154,6 +154,17 @@ final class HouseholdSummaryTests: XCTestCase {
         XCTAssertEqual(summaries[0].sleepTodayMs, 2 * hour)
     }
 
+    /// A night that began yesterday counts from midnight, as the Trends screen
+    /// has it.
+    func testSleepAcrossMidnightCountsOnlyTodaysPart() {
+        let summaries = summarise(
+            babies: [baby(1, "Robin")],
+            sleeps: [Sleep(babyId: 1, startTime: dayStart - hour, endTime: dayStart + hour)]
+        )
+
+        XCTAssertEqual(summaries[0].sleepTodayMs, hour)
+    }
+
     /// An end logged slightly before its start is a typo, and must not subtract
     /// from the day.
     func testABackwardsSleepDoesNotSubtract() {

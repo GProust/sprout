@@ -193,6 +193,7 @@ public final class SyncEngine: @unchecked Sendable {
     private func applyTombstones(_ db: Database, _ tombstones: [Tombstone]) throws -> MergeSummary {
         if tombstones.isEmpty { return MergeSummary() }
         var deleted = 0
+        var erasedBabies: [Int64] = []
         for tombstone in tombstones {
             // The entity names are the table names, which is what makes this a
             // lookup rather than a switch with seven near-identical arms. A name
@@ -205,11 +206,24 @@ public final class SyncEngine: @unchecked Sendable {
                 arguments: [tombstone.uid]
             ) ?? 0
             if existed > 0 {
+                if tombstone.entity == "baby", let id = try Int64.fetchOne(
+                    db, sql: "SELECT id FROM baby WHERE uid = ?", arguments: [tombstone.uid]
+                ) {
+                    erasedBabies.append(id)
+                }
                 try db.execute(
                     sql: "DELETE FROM \(tombstone.entity) WHERE uid = ?",
                     arguments: [tombstone.uid]
                 )
                 deleted += 1
+            }
+        }
+        // The other phone could only name the entries it had. Ones logged here
+        // since belong to the same erased baby, and would otherwise stay on this
+        // phone for good with no screen able to show them.
+        for id in erasedBabies {
+            for table in Self.babyScopedTables {
+                try db.execute(sql: "DELETE FROM \(table) WHERE babyId = ?", arguments: [id])
             }
         }
         // `save`, not `insert`: a tombstone we already hold arriving again is the
@@ -224,6 +238,12 @@ public final class SyncEngine: @unchecked Sendable {
     private static let purgeableTables: Set<String> = [
         "baby", "feeding", "sleep", "diaper", "growth", "treatment",
         "medicine", "medicine_dose", "allergy", "pumping",
+    ]
+
+    /// Everything that belongs to one baby, and goes when that baby does.
+    private static let babyScopedTables = [
+        "feeding", "sleep", "diaper", "growth", "treatment",
+        "medicine", "medicine_dose", "allergy",
     ]
 
     private func mergeScoped<T: SyncableRecord & FetchableRecord & BabyScoped & Equatable>(

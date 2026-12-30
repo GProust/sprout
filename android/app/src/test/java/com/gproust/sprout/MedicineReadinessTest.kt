@@ -5,6 +5,7 @@ import com.gproust.sprout.data.MedicineLevel
 import com.gproust.sprout.data.TooSoonReason
 import com.gproust.sprout.data.local.MedicineDoseEntity
 import com.gproust.sprout.data.local.MedicineEntity
+import com.gproust.sprout.data.medicineLookbackMs
 import com.gproust.sprout.data.medicineReadiness
 import com.gproust.sprout.data.nextMedicineReminder
 import org.junit.Assert.assertEquals
@@ -70,6 +71,13 @@ class MedicineReadinessTest {
         maxAmountPerDay = maxAmountPerDay,
         uid = "medicine-uid",
     )
+
+    @Test
+    fun `the lookback reaches the medicine's own wait`() {
+        assertEquals(25 * hour, medicineLookbackMs(paracetamol()))
+        assertEquals(49 * hour, medicineLookbackMs(paracetamol().copy(comfortIntervalMinutes = 48 * 60)))
+        assertEquals(73 * hour, medicineLookbackMs(paracetamol().copy(minIntervalMinutes = 72 * 60)))
+    }
 
     @Test
     fun `a medicine never given is ready, not red`() {

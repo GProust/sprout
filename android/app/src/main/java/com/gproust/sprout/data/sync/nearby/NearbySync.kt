@@ -119,7 +119,7 @@ class NearbySync(
                 return NearbyResult.FirstMergeNeedsYou
             }
 
-            summary += engine.merge(payload)
+            summary += engine.merge(payload, since = pairingStore.historySince())
             householdDevices.seen(payload.deviceId, payload.deviceName, now())
             merged++
         }

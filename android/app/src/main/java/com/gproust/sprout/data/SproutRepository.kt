@@ -167,7 +167,35 @@ class SproutRepository(
         reassignActiveIfNeeded(babyId)
     }
 
-    suspend fun restoreBaby(babyId: Long) = db.babyDao().setArchived(babyId, false, now())
+    suspend fun restoreBaby(babyId: Long) {
+        db.babyDao().setArchived(babyId, false, now())
+        ensureActiveBaby()
+    }
+
+    /**
+     * Makes sure the selected baby is one that can be logged against, and
+     * returns it: null only when no baby is tracked at all.
+     *
+     * The selection is this phone's, but what it points at is not. A merge can
+     * archive the selected baby or erase it, and a restore can bring back the
+     * only one there is; none of those touch the selection. Left pointing at
+     * nobody, or at a baby no card shows, every entry made afterwards vanished
+     * behind a form that closed as if it had saved. Called after a merge, on
+     * launch, and before anything is written.
+     */
+    suspend fun ensureActiveBaby(): Long? {
+        val selected = activeBabyIdNow()
+        if (selected != null && db.babyDao().activeBabyById(selected) != null) return selected
+        val fallback = db.babyDao().firstActiveBaby()?.id
+        if (fallback != selected) {
+            db.parentProfileDao().updateActiveBaby(fallback)
+            onWidgetDataChanged()
+        }
+        return fallback
+    }
+
+    /** The baby an entry made now belongs to; see [ensureActiveBaby]. */
+    private suspend fun loggableBabyId(): Long? = ensureActiveBaby()
 
     /**
      * Permanently delete a baby together with all of its logs.
@@ -245,7 +273,7 @@ class SproutRepository(
         if (id == null) flowOf(emptyList()) else db.feedingDao().observeForBaby(id)
     }
     suspend fun addFeeding(entity: FeedingEntity) {
-        val id = activeBabyId.first() ?: return
+        val id = loggableBabyId() ?: return
         db.feedingDao().insert(entity.copy(babyId = id).stamped())
         onWidgetDataChanged()
     }
@@ -283,7 +311,7 @@ class SproutRepository(
             ?.let { db.babyDao().findByUid(it) }
             ?.takeIf { it.deletedAt == null }
             ?.id
-            ?: activeBabyIdNow()
+            ?: loggableBabyId()
             ?: return null
         addFeedingFor(babyId, entity)
         return babyId
@@ -398,7 +426,7 @@ class SproutRepository(
         if (id == null) flowOf(emptyList()) else db.sleepDao().observeForBaby(id)
     }
     suspend fun addSleep(entity: SleepEntity) {
-        val id = activeBabyId.first() ?: return
+        val id = loggableBabyId() ?: return
         db.sleepDao().insert(entity.copy(babyId = id).stamped())
     }
     suspend fun deleteSleep(entity: SleepEntity) = db.sleepDao().softDelete(entity.id, now())
@@ -422,7 +450,7 @@ class SproutRepository(
         if (id == null) flowOf(emptyList()) else db.diaperDao().observeForBaby(id)
     }
     suspend fun addDiaper(entity: DiaperEntity) {
-        val id = activeBabyId.first() ?: return
+        val id = loggableBabyId() ?: return
         db.diaperDao().insert(entity.copy(babyId = id).stamped())
     }
     suspend fun deleteDiaper(entity: DiaperEntity) = db.diaperDao().softDelete(entity.id, now())
@@ -432,7 +460,7 @@ class SproutRepository(
         if (id == null) flowOf(emptyList()) else db.growthDao().observeForBaby(id)
     }
     suspend fun addGrowth(entity: GrowthEntity) {
-        val id = activeBabyId.first() ?: return
+        val id = loggableBabyId() ?: return
         db.growthDao().insert(entity.copy(babyId = id).stamped())
     }
     suspend fun deleteGrowth(entity: GrowthEntity) = db.growthDao().softDelete(entity.id, now())
@@ -442,7 +470,7 @@ class SproutRepository(
         if (id == null) flowOf(emptyList()) else db.treatmentDao().observeForBaby(id)
     }
     suspend fun addTreatment(entity: TreatmentEntity): Long? {
-        val id = activeBabyId.first() ?: return null
+        val id = loggableBabyId() ?: return null
         return db.treatmentDao().insert(entity.copy(babyId = id).stamped())
     }
     suspend fun updateTreatment(entity: TreatmentEntity) = db.treatmentDao().update(entity.stamped())
@@ -469,7 +497,7 @@ class SproutRepository(
     }
 
     suspend fun addMedicine(entity: MedicineEntity): Long? {
-        val id = activeBabyId.first() ?: return null
+        val id = loggableBabyId() ?: return null
         return db.medicineDao().insert(entity.copy(babyId = id).stamped())
     }
 
@@ -495,7 +523,7 @@ class SproutRepository(
 
     /** Records a dose as given. Returns the new row id, or null with no active baby. */
     suspend fun addMedicineDose(entity: MedicineDoseEntity): Long? {
-        val id = activeBabyId.first() ?: return null
+        val id = loggableBabyId() ?: return null
         return db.medicineDoseDao().insert(entity.copy(babyId = id).stamped())
     }
 
@@ -531,11 +559,12 @@ class SproutRepository(
         db.medicineDoseDao().softDelete(entity.id, now())
 
     /**
-     * The doses of one medicine within the last [windowMs] — everything the
-     * traffic light and the daily count need, and nothing more.
+     * The doses of [medicine] that can still count for something — everything
+     * the traffic light and the daily count need, and nothing more. How far back
+     * that goes depends on its own waits ([medicineLookbackMs]).
      */
-    suspend fun recentDosesOf(medicineUid: String, windowMs: Long): List<MedicineDoseEntity> =
-        db.medicineDoseDao().recentFor(medicineUid, now() - windowMs)
+    suspend fun recentDosesOf(medicine: MedicineEntity): List<MedicineDoseEntity> =
+        db.medicineDoseDao().recentFor(medicine.uid, now() - medicineLookbackMs(medicine))
 
     /** All active medicines (across babies) that want a reminder — for (re)arming alarms. */
     suspend fun medicinesWithReminders(): List<MedicineEntity> = db.medicineDao().activeWithReminders()
@@ -580,7 +609,7 @@ class SproutRepository(
 
     /** Notes an allergy on the active baby. Returns the new row id, or null with no active baby. */
     suspend fun addAllergy(entity: AllergyEntity): Long? {
-        val id = activeBabyId.first() ?: return null
+        val id = loggableBabyId() ?: return null
         return db.allergyDao().insert(entity.copy(babyId = id).stamped())
     }
 

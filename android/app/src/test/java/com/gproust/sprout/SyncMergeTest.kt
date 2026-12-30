@@ -532,4 +532,66 @@ class SyncMergeTest {
         assertTrue(alex.db.allergyDao().allForSync().isEmpty())
         assertTrue(sam.db.allergyDao().allForSync().isEmpty())
     }
+
+    /** The erasing phone can only name the entries it had. */
+    @Test
+    fun `entries logged since go with an erased baby`() = runBlocking {
+        val alex = phone("alex")
+        alex.seedParent()
+        alex.repository.addBaby("Léa", birthDate = 1_699_000_000_000)
+        val sam = phone("sam")
+        sam.seedParent()
+        sam.engine.merge(alex.replica())
+        sam.logFeed(90, at = 1_700_000_100_000)
+        assertEquals(1, sam.db.feedingDao().allForSync().size)
+
+        alex.clock += 5_000
+        alex.repository.deleteBaby(alex.babyId())
+        sam.engine.merge(alex.replica())
+
+        assertTrue(sam.db.feedingDao().allForSync().isEmpty())
+        assertEquals(null, sam.repository.ensureActiveBaby())
+    }
+
+    /** A merge archives the baby without touching this phone's selection. */
+    @Test
+    fun `an entry is not filed under a baby nobody tracks any more`() = runBlocking {
+        val alex = phone("alex")
+        alex.seedParent()
+        val lea = alex.repository.addBaby("Léa", birthDate = 1_699_000_000_000)
+        val noah = alex.repository.addBaby("Noah", birthDate = 1_699_000_000_000)
+        alex.db.babyDao().setArchived(lea, true, 2_000_000)
+
+        alex.logFeed(90, at = 1_700_000_100_000)
+
+        assertEquals(noah, alex.repository.activeBabyIdNow())
+        assertEquals(noah, alex.db.feedingDao().allForSync().single().babyId)
+    }
+
+    @Test
+    fun `restoring the only baby selects it again`() = runBlocking {
+        val alex = phone("alex")
+        alex.seedParent()
+        val lea = alex.repository.addBaby("Léa", birthDate = 1_699_000_000_000)
+        alex.repository.archiveBaby(lea)
+        assertEquals(null, alex.repository.activeBabyIdNow())
+
+        alex.repository.restoreBaby(lea)
+
+        assertEquals(lea, alex.repository.activeBabyIdNow())
+    }
+
+    @Test
+    fun `a baby put away has no reminders to arm`() = runBlocking {
+        val alex = phone("alex")
+        alex.seedParent()
+        val lea = alex.repository.addBaby("Léa", birthDate = 1_699_000_000_000)
+        val medicine = alex.addMedicine("Paracetamol")
+        alex.repository.updateMedicine(medicine.copy(remindWhenDue = true))
+        assertEquals(1, alex.repository.medicinesWithReminders().size)
+
+        alex.repository.archiveBaby(lea)
+
+        assertTrue(alex.repository.medicinesWithReminders().isEmpty())
+    }
 }

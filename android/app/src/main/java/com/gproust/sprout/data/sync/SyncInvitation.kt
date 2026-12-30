@@ -25,7 +25,14 @@ data class SyncInvitation(
     /** Who is inviting, so the other phone can say "paired with Alex's phone". */
     val fromName: String,
 ) {
-    fun isExpired(now: Long): Boolean = now - createdAt > VALID_FOR_MS
+    /**
+     * Outside its window, on either side. A date further ahead than two phones'
+     * clocks can disagree is not a fresh invitation: it is one that would stay
+     * valid for as long as its author liked. Compared this way round because
+     * [createdAt] is the file's to choose, and subtracting it could overflow.
+     */
+    fun isExpired(now: Long): Boolean =
+        createdAt < now - VALID_FOR_MS || createdAt > now + VALID_FOR_MS
 
     companion object {
         /**

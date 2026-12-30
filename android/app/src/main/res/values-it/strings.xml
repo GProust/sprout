@@ -487,6 +487,15 @@
     <string name="sync_unpair_confirm">Questo telefono smetterà di inviare e di aprire i file della famiglia. Tutto ciò che è già salvato qui rimane.</string>
     <string name="sync_share_invitation_subject">Invito Sprout</string>
     <string name="sync_share_data_subject">Voci Sprout</string>
+    <string name="sync_confirm_join_title">Entrare in questa famiglia?</string>
+    <string name="sync_confirm_renew_title">Accettare la nuova chiave della famiglia?</string>
+    <string name="sync_confirm_replace_title">Lasciare la tua famiglia per questa?</string>
+    <string name="sync_confirm_code">Questo invito porta il codice di famiglia %1$s.</string>
+    <string name="sync_confirm_code_named">Questo invito porta il nome «%1$s» e il codice di famiglia %2$s.</string>
+    <string name="sync_confirm_join_body">I suoi telefoni leggeranno tutto ciò che questo condivide sui bambini e potranno aggiungere. Accetta solo se una persona che conosci te l\'ha appena inviato e vede lo stesso codice.</string>
+    <string name="sync_confirm_renew_body">È la famiglia in cui sei già, con un\'altra chiave. È normale dopo che un telefono è stato rimosso. Se nessuno ti ha avvisato, chiedi prima di accettare: anche un telefono rimosso potrebbe scrivere questo.</string>
+    <string name="sync_confirm_replace_body">Questo telefono è già in una famiglia. Accettando ne esce: ciò che è salvato qui rimane, ma le due non condividono più nulla. I telefoni della nuova famiglia leggeranno tutto ciò che questo condivide. Accetta solo se te lo aspettavi.</string>
+    <string name="sync_confirm_accept">Accetta</string>
     <string name="sync_paired_title">Abbinati</string>
     <string name="sync_paired_body">Il codice della vostra famiglia è %1$s. Controlla che gli altri telefoni mostrino lo stesso.</string>
     <string name="sync_paired_body_named">Sei entrato nella famiglia di %1$s. Il vostro codice è %2$s: controlla che gli altri telefoni mostrino lo stesso.</string>
@@ -505,6 +514,7 @@
         <item quantity="other">%d voci rimosse</item>
     </plurals>
     <string name="sync_failed_title">Non è stato unito nulla</string>
+    <string name="sync_error_unexpected">Qualcosa è andato storto. Riprova.</string>
     <string name="sync_error_not_paired">Entra prima in una famiglia.</string>
     <string name="sync_error_unreadable">Questo file non è né un invito né un\'esportazione di Sprout.</string>
     <string name="sync_error_wrong_phone">Questo file non è stato inviato da un telefono della vostra famiglia, oppure si è danneggiato per strada.</string>
@@ -673,7 +683,7 @@
     <string name="help_babies_how">Tocca «Aggiungi un bambino» e indica nome e data di nascita. «Rendi attivo» sceglie il bambino su cui si aprono i registri. Puoi modificare un nome o una data di nascita quando vuoi.\n\n«Smetti di monitorare» nasconde un bambino dalla dashboard e conserva la sua cronologia; puoi riportarlo da «Non in monitoraggio» quando vuoi.</string>
     <string name="help_babies_good_to_know">Eliminare un bambino è definitivo: tutto ciò che è stato registrato per lui viene cancellato, su questo telefono e, al prossimo scambio, sugli altri telefoni della famiglia. Il tiralatte e il tuo benessere sono tuoi, quindi restano.</string>
     <string name="help_sharing_purpose">Un unico registro per tutti i telefoni della famiglia — quello dell\'altro genitore, di un nonno — senza account e senza server.</string>
-    <string name="help_sharing_how">Tocca «Invita un telefono» e invia l\'invito con un\'app di cui ti fidi; sull\'altro telefono, tocca «Apri un invito ricevuto». I due telefoni mostrano allora lo stesso codice di famiglia di sei caratteri: confrontatelo una volta a voce.\n\nPoi «Invia le mie voci» e «Apri un file ricevuto» aggiornano i telefoni da qualunque posto. Se questo telefono lo offre, Sprout può anche scambiare da solo via Bluetooth quando siete insieme con Sprout aperto.</string>
+    <string name="help_sharing_how">Tocca «Invita un telefono» e invia l\'invito con un\'app di cui ti fidi; sull\'altro telefono, tocca «Apri un invito ricevuto», controlla il nome indicato e tocca «Accetta». I due telefoni mostrano allora lo stesso codice di famiglia di sei caratteri: confrontatelo una volta a voce.\n\nPoi «Invia le mie voci» e «Apri un file ricevuto» aggiornano i telefoni da qualunque posto. Se questo telefono lo offre, Sprout può anche scambiare da solo via Bluetooth quando siete insieme con Sprout aperto.</string>
     <string name="help_sharing_good_to_know">Tutto ciò che riguarda i bambini viene condiviso, e anche la scorta di latte, a meno che tu non disattivi «Condividi il latte tirato». Il tuo benessere e i tuoi check-in, mai. Tutti in famiglia vedono tutto ciò che è condiviso e possono aggiungere.\n\nRimuovere un telefono cambia la chiave della famiglia, quindi ogni telefono che resta ha bisogno di un nuovo invito; il telefono rimosso tiene ciò che ha già. Un telefono ripristinato da un backup arriva con il registro ma fuori dalla famiglia: mandagli un nuovo invito.</string>
     <string name="help_report_purpose">Un resoconto di ciò che hai registrato per un bambino, da dare a un medico: un PDF da leggere o stampare e un foglio di calcolo con le voci.</string>
     <string name="help_report_how">Scegli il periodo, le cui date esatte vengono mostrate prima di creare qualsiasi cosa, e cosa includere. Poi tocca «Referto PDF» o «Foglio di calcolo» e scegli dove inviarlo. «Proteggi con una password» mette entrambi i file in un unico zip cifrato.</string>
